@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike Lab — బైక్ ల్యాబ్ | SV MECHONIC PRO</title>
+<style>
+:root{
+  --bg:#0b1220; --card:#16213a; --card2:#1c2a4a; --line:#2b3a5e;
+  --txt:#eef3ff; --mut:#9fb0d0; --acc:#f97316; --acc2:#38bdf8;
+  --ok:#22c55e; --warn:#facc15; --bad:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:'Noto Sans Telugu','Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  line-height:1.55;font-size:16px;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px}
+header{
+  position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);
+  border-bottom:1px solid var(--line);padding:10px 12px;
+}
+.hrow{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.brand{
+  width:38px;height:38px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--acc),#b45309);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;color:#fff;
+}
+.htext{flex:1 1 auto;min-width:0}
+.htext .t1{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htext .t2{font-size:12px;color:var(--mut)}
+.langbtn{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--txt);
+  border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer;
+  font-family:inherit;
+}
+.langbtn:active{transform:scale(.97)}
+.safety{
+  margin:12px 0;border:1px solid #7a5a12;background:#2a2208;border-radius:12px;
+  padding:10px 12px;font-size:14px;color:#fde68a;display:flex;gap:8px;
+}
+.safety .ic{flex:0 0 auto}
+.tabs{display:flex;gap:8px;margin:4px 0 14px}
+.tab{
+  flex:1;border:1px solid var(--line);background:var(--card);color:var(--mut);
+  border-radius:12px;padding:11px 4px;font-size:14px;font-weight:700;cursor:pointer;
+  text-align:center;font-family:inherit;
+}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+section{display:none}
+section.on{display:block}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:12px;
+}
+.viewbox{
+  position:relative;background:#0e1730;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;margin-bottom:10px;
+}
+#gl{display:block;width:100%;height:340px;touch-action:none}
+.strokebar{
+  position:absolute;left:0;right:0;top:0;padding:8px 12px;
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+  background:linear-gradient(rgba(10,15,30,.85),transparent);
+}
+.strokename{font-size:17px;font-weight:800}
+.strokepill{
+  font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:#0b1220;
+}
+.st0{background:#38bdf8}.st1{background:#facc15}.st2{background:#f97316}.st3{background:#a3a3a3}
+.controls{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.pbtn{
+  border:none;background:var(--acc);color:#fff;border-radius:12px;
+  padding:11px 20px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;
+}
+.pbtn:active{transform:scale(.97)}
+.spd{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.spd input{flex:1;accent-color:var(--acc)}
+.hint{font-size:12px;color:var(--mut);text-align:center;margin-bottom:10px}
+.caption{font-size:13px;color:var(--mut);background:var(--card);border:1px dashed var(--line);
+  border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:400px){.sgrid{grid-template-columns:1fr}}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.scard h4{font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.scard p{font-size:13px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+h2.sec{font-size:18px;margin:4px 0 10px}
+.part{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  margin-bottom:10px;overflow:hidden;
+}
+.part>button{
+  width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;
+  color:var(--txt);padding:13px 14px;cursor:pointer;font-family:inherit;text-align:left;
+}
+.pnum{
+  width:30px;height:30px;border-radius:9px;background:var(--card2);flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--acc2);
+}
+.part .nm{flex:1;min-width:0}
+.part .nm .a{font-size:16px;font-weight:800}
+.part .nm .b{font-size:12px;color:var(--mut)}
+.part .arw{color:var(--mut);font-size:18px;transition:transform .15s}
+.part.open .arw{transform:rotate(90deg)}
+.pbody{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+.part.open .pbody{display:block}
+.pbody h5{font-size:13px;color:var(--acc2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+.pbody p,.pbody li{font-size:14px}
+.pbody ul{padding-left:20px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prob{
+  width:100%;display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;
+  font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;text-align:left;
+}
+.prob .em{flex:0 0 auto;font-size:19px}
+.prob.on{border-color:var(--acc);background:#2a1a08}
+.pdetail{display:none;margin-top:12px}
+.pdetail.on{display:block}
+.pdetail h3{font-size:17px;margin-bottom:8px}
+.pdetail h5{font-size:13px;color:var(--acc2);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+.pdetail ol,.pdetail ul{padding-left:22px;font-size:14px}
+.pdetail li{margin-bottom:4px}
+.ws{
+  margin-top:10px;border-left:3px solid var(--bad);background:#2a1212;
+  border-radius:8px;padding:9px 12px;font-size:14px;
+}
+.safe2{
+  margin-top:10px;border-left:3px solid var(--warn);background:#2a2208;
+  border-radius:8px;padding:9px 12px;font-size:14px;color:#fde68a;
+}
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--mut)}
+footer .f1{margin-bottom:6px}
+.gl-fallback{padding:30px 16px;text-align:center;font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">SM</div>
+    <div class="htext">
+      <div class="t1" id="h-title">బైక్ ల్యాబ్</div>
+      <div class="t2" id="h-sub">SV MECHONIC PRO</div>
+    </div>
+    <button class="langbtn" id="lang-btn">English</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="safety"><span class="ic">⚠️</span><span id="safety-txt"></span></div>
+  <nav class="tabs">
+    <button class="tab on" data-tab="engine" id="tabbtn-engine">3D ఇంజిన్</button>
+    <button class="tab" data-tab="parts" id="tabbtn-parts">భాగాలు</button>
+    <button class="tab" data-tab="problems" id="tabbtn-problems">సమస్య → పరిష్కారం</button>
+  </nav>
+
+  <section id="sec-engine" class="on">
+    <div class="viewbox">
+      <div class="strokebar">
+        <span class="strokepill st0" id="stroke-pill">1</span>
+        <span class="strokename" id="stroke-name"></span>
+      </div>
+      <canvas id="gl"></canvas>
+    </div>
+    <div class="controls">
+      <button class="pbtn" id="play-btn">⏸</button>
+      <div class="spd"><span id="spd-lbl">వేగం</span><input type="range" id="spd" min="20" max="300" value="100"></div>
+    </div>
+    <div class="hint" id="orbit-hint"></div>
+    <div class="caption" id="engine-caption"></div>
+    <div class="sgrid" id="stroke-cards"></div>
+  </section>
+
+  <section id="sec-parts">
+    <h2 class="sec" id="parts-title"></h2>
+    <div id="parts-list"></div>
+  </section>
+
+  <section id="sec-problems">
+    <h2 class="sec" id="problems-title"></h2>
+    <div class="plist" id="problems-list"></div>
+    <div class="pdetail card" id="problem-detail"></div>
+  </section>
+
+  <footer>
+    <div class="f1" id="disclaimer"></div>
+    <div class="f2">SV MECHONIC PRO — <span id="foot-note"></span></div>
+  </footer>
+</div>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+/* ---------- Language data ---------- */
+var LANG = 'te';
+var T = {
+  te: {
+    htitle:'బైక్ ల్యాబ్', langbtn:'English',
+    safety:'ముందు జాగ్రత్త: వేడి ఇంజిన్, పెట్రోల్, బ్యాటరీ ఆసిడ్ ప్రమాదకరం. ఏ పని చేసే ముందు ఇంజిన్ ఆపి, చల్లారనివ్వండి. బైక్‌ను సెంటర్ స్టాండ్ మీద ఉంచండి.',
+    tabEngine:'3D ఇంజిన్', tabParts:'భాగాలు', tabProblems:'సమస్య → పరిష్కారం',
+    speed:'వేగం', orbit:'తిప్పడానికి: ఒక వేలుతో గీయండి. జూమ్: రెండు వేళ్లతో.',
+    caption:'ఇది 4-స్ట్రోక్ ఇంజిన్ యొక్క సరళీకృత 3D నమూనా. నిజమైన ఇంజిన్‌లో మరెన్నో భాగాలు ఉంటాయి; భాగాల అమరిక బైక్ మోడల్ బట్టి మారుతుంది.',
+    partsTitle:'బైక్ భాగాలు — పేరు, పని, పరీక్ష',
+    problemsTitle:'సమస్య వచ్చినప్పుడు ఏం చూడాలి?',
+    job:'పని', signs:'ఖరాబయ్యే సంకేతాలు', check:'ప్రాథమిక పరీక్ష',
+    causes:'సాధ్యమైన కారణాలు (క్రమంలో)', steps:'దశలవారీ పరీక్ష',
+    fix:'పరిష్కారం', ws:'వర్క్‌షాప్‌కి వెళ్లాల్సిన సమయం', sf:'జాగ్రత్త',
+    disclaimer:'ఈ పేజీ నేర్చుకోవడానికి మార్గదర్శి మాత్రమే — ఇది సర్వీస్ మ్యాన్యువల్ కాదు. పెద్ద మరమ్మతులు అనుభవమున్న మెకానిక్ వద్దనే చేయించండి.',
+    foot:'ఉచిత శిక్షణా మాడ్యూల్',
+    strokes:[
+      {n:'1. ప్రవేశం (Intake)', d:'పిస్టన్ క్రింకి దిగుతూ గాలి-ఇంధన మిశ్రమాన్ని లోపలికి తీస్తుంది. ప్రవేశ కవాటం తెరుస్తుంది.'},
+      {n:'2. కుదింపు (Compression)', d:'రెండు కవాటాలు మూసి ఉంటాయి. పిస్టన్ పైకి వచ్చి మిశ్రమాన్ని కుదిస్తుంది.'},
+      {n:'3. శక్తి (Power)', d:'స్పార్క్ ప్లగ్ మంట పెడుతుంది — పేలుడుతో పిస్టన్ క్రింకి నెట్టబడుతుంది. ఇదే బైక్ శక్తి.'},
+      {n:'4. ఉద్గారం (Exhaust)', d:'ఉద్గార కవాటం తెరుస్తుంది; పిస్టన్ పైకి వస్తూ కాలిన వాయువులను బయటకు పంపుతుంది.'}
+    ],
+    play:'▶', pause:'⏸', glfail:'మీ ఫోన్ 3D చూపడానికి తగ్గట్టు WebGL ఇవ్వడం లేదు. క్రింది భాగాలు, సమస్యల విభాగాలు అలాగే చూడండి.'
+  },
+  en: {
+    htitle:'Bike Lab', langbtn:'తెలుగు',
+    safety:'Safety first: hot engine, petrol and battery acid are dangerous. Switch off and let the engine cool before any work. Keep the bike on its centre stand.',
+    tabEngine:'3D Engine', tabParts:'Parts', tabProblems:'Problem → Fix',
+    speed:'Speed', orbit:'Drag with one finger to rotate. Pinch with two fingers to zoom.',
+    caption:'This is a simplified 3D model of a 4-stroke engine. A real engine has many more parts, and the exact layout varies by bike model.',
+    partsTitle:'Bike parts — name, job, basic check',
+    problemsTitle:'What to check when a problem comes',
+    job:'Job', signs:'Failure signs', check:'Basic check',
+    causes:'Likely causes (in order)', steps:'Step-by-step checks',
+    fix:'Fix', ws:'When to go to a workshop', sf:'Caution',
+    disclaimer:'This page is a learning guide only — it is not a service manual. Get big repairs done by an experienced mechanic.',
+    foot:'Free learning module',
+    strokes:[
+      {n:'1. Intake', d:'The piston moves down and draws the air-fuel mixture in. The intake valve is open.'},
+      {n:'2. Compression', d:'Both valves stay closed. The piston moves up and squeezes the mixture.'},
+      {n:'3. Power', d:'The spark plug fires — the explosion pushes the piston down. This is the bike\u2019s power.'},
+      {n:'4. Exhaust', d:'The exhaust valve opens; the piston moves up and pushes the burnt gases out.'}
+    ],
+    play:'▶', pause:'⏸', glfail:'This phone cannot show 3D (no WebGL). You can still use the Parts and Problems sections below.'
+  }
+};
+/* ---------- Parts data ---------- */
+var PARTS = [
+ {te:{n:'ఇంజిన్',e:'Engine',job:'బైక్ గుండె. పెట్రోల్ కాల్చి శక్తిని తయారుచేస్తుంది.',
+   sg:['టక్ టక్ / కిట్ కిట్ శబ్దాలు','నూనె లీక్','పవర్ తగ్గడం','పొగ రావడం'],
+   ck:'వారానికి ఒకసారి డిప్‌స్టిక్‌తో నూనె మట్టం చూడండి. కొత్త శబ్దాలు వినపడితే వెంటనే చూపించండి.'},
+  en:{n:'Engine',e:'ఇంజిన్',job:'The heart of the bike. Burns petrol to make power.',
+   sg:['Knocking or rattling sounds','Oil leaks','Loss of power','Smoke from exhaust'],
+   ck:'Check the oil level with the dipstick every week. If new sounds come, get it checked at once.'}},
+ {te:{n:'కార్బురేటర్',e:'Carburettor',job:'గాలి + పెట్రోల్ సరైన నిష్పత్తిలో కలిపి ఇంజిన్‌కు పంపుతుంది (పాత బైకులు).',
+   sg:['స్టార్ట్ చేయడం కష్టం','నల్ల పొగ','మైలేజీ తగ్గడం','ఐడ్లింగ్ నిలవదు'],
+   ck:'కార్బురేటర్ శుభ్రం చేయడం, ఐడ్లింగ్ స్క్రూ సరిచేయడం మెకానిక్ పని. డ్రెయిన్ స్క్రూ తిప్పి మురికి పెట్రోల్ వస్తుందేమో చూడవచ్చు.'},
+  en:{n:'Carburettor',e:'కార్బురేటర్',job:'Mixes air and petrol in the right ratio and feeds the engine (older bikes).',
+   sg:['Hard starting','Black smoke','Mileage drop','Unstable idling'],
+   ck:'Cleaning and idle-screw setting are a mechanic\u2019s job. You can open the drain screw to see if dirty petrol comes out.'}},
+ {te:{n:'ఫ్యూయల్ ఇంజెక్షన్ (FI)',e:'Fuel Injection',job:'కొత్త బైకుల్లో కంప్యూటర్ (ECU) ఇంధనాన్ని ఎలక్ట్రానిక్‌గా పంపుతుంది.',
+   sg:['చెక్-ఇంజిన్ లైట్ వెలుగుతూనే ఉండటం','జెర్క్‌గా నడవడం','స్టార్ట్ ఇబ్బంది'],
+   ck:'డ్యాష్‌బోర్డ్ మీద FI/చెక్-ఇంజిన్ లైట్ వస్తే మెకానిక్ వద్ద స్కానర్‌తో చూపించండి. స్వయంచాలకంగా ఏమీ విప్పవద్దు.'},
+  en:{n:'Fuel Injection (FI)',e:'ఫ్యూయల్ ఇంజెక్షన్',job:'In new bikes a computer (ECU) supplies fuel electronically.',
+   sg:['Check-engine light stays on','Jerky running','Starting trouble'],
+   ck:'If the FI/check-engine light comes on, get a mechanic to scan it. Do not open it yourself.'}},
+ {te:{n:'ఎయిర్ ఫిల్టర్',e:'Air Filter',job:'ఇంజిన్‌లోకి వెళ్లే గాలిని శుభ్రం చేస్తుంది — దుమ్ము ఆపుతుంది.',
+   sg:['పికప్ తగ్గడం','నల్ల పొగ','మైలేజీ తగ్గడం'],
+   ck:'ప్రతి సర్వీస్‌లో శుభ్రం చేయించండి / మార్చండి. దుమ్ము రోడ్ల మీద ఎక్కువ నడిస్తే మరింత త్వరగా చూడండి.'},
+  en:{n:'Air Filter',e:'ఎయిర్ ఫిల్టర్',job:'Cleans the air going into the engine — stops dust.',
+   sg:['Low pickup','Black smoke','Mileage drop'],
+   ck:'Get it cleaned or replaced at every service. If you ride on dusty roads, check it more often.'}},
+ {te:{n:'స్పార్క్ ప్లగ్',e:'Spark Plug',job:'ఇంజిన్‌లో మిశ్రమం కాలడానికి స్పార్క్ (మెరుపు) ఇస్తుంది.',
+   sg:['స్టార్ట్ కష్టం','మిస్‌ఫైర్ (గ్యాప్ గ్యాప్‌గా నడవడం)','మైలేజీ తగ్గడం'],
+   ck:'ప్లగ్ తీసి రంగు చూడండి: లేత గోధుమ రంగు = మంచిది; నల్లగా/నూనె అంటి ఉండటం = లోపం. గ్యాప్ సరిగా ఉండాలి. ప్లగ్ ధర చాలా తక్కువ.'},
+  en:{n:'Spark Plug',e:'స్పార్క్ ప్లగ్',job:'Gives the spark that burns the mixture inside the engine.',
+   sg:['Hard starting','Misfiring (engine runs with gaps)','Mileage drop'],
+   ck:'Remove the plug and look at the colour: light brown = good; black or oily = a problem. The gap must be right. A plug is very cheap.'}}
+];
+PARTS.push(
+ {te:{n:'క్లచ్',e:'Clutch',job:'ఇంజిన్ శక్తిని గేర్‌బాక్స్‌కు అనుసంధానిస్తుంది / విడదీస్తుంది — గేరు మారడానికి.',
+   sg:['క్లచ్ స్లిప్ (RPM పెరుగుతుంది, వేగం పెరగదు)','గేరు మారడం కష్టం','లీవర్ చాలా గట్టిగా/వదులుగా ఉండటం'],
+   ck:'లీవర్ వద్ద ఫ్రీ-ప్లే చూడండి — సాధారణంగా కొద్దిగా వదులు ఉండాలి. స్లిప్ అవుతుంటే క్లచ్ ప్లేట్స్ మారాల్సి రావచ్చు.'},
+  en:{n:'Clutch',e:'క్లచ్',job:'Connects and disconnects engine power to the gearbox — needed to change gears.',
+   sg:['Clutch slip (RPM rises, speed does not)','Hard gear change','Lever too tight or too loose'],
+   ck:'Check the free play at the lever — there should be a little slack. If it keeps slipping, clutch plates may need replacement.'}},
+ {te:{n:'చైన్ & స్ప్రాకెట్',e:'Chain & Sprocket',job:'ఇంజిన్ శక్తిని వెనుక టైరుకు అందిస్తుంది.',
+   sg:['కర్ర్ కర్ర్ / కిట కిట శబ్దం','జెర్క్‌గా నడవడం','చైన్ చాలా వదులుగా/గట్టిగా ఉండటం'],
+   ck:'ప్రతి 500 కి.మీ.లకు శుభ్రం చేసి గ్రీజు/లూబ్ వేయండి. వదులు చూడండి — మధ్యలో కొద్దిగా కదలాలి (సుమారు 20–30 మి.మీ.).'},
+  en:{n:'Chain & Sprocket',e:'చైన్ & స్ప్రాకెట్',job:'Carries engine power to the rear wheel.',
+   sg:['Rattling noise','Jerky running','Chain too loose or too tight'],
+   ck:'Clean and lube every 500 km. Check slack — it should move a little at the middle (about 20–30 mm).'}},
+ {te:{n:'బ్రేకులు',e:'Brakes',job:'బైక్ ఆపడానికి — ముందు డిస్క్ / డ్రమ్, వెనుక డ్రమ్ / డిస్క్.',
+   sg:['బ్రేకు బలంగా పట్టకపోవడం','కీచ్ శబ్దం','లీవర్ పూర్తిగా లోపలికి వెళ్లడం'],
+   ck:'డిస్క్ అయితే ప్యాడ్ మందం, బ్రేక్ నూనె మట్టం చూడండి. డ్రమ్ అయితే ఫ్రీ-ప్లే సరిచేయండి. బ్రేకులు బలహీనంగా ఉంటే బైక్ నడపవద్దు!'},
+  en:{n:'Brakes',e:'బ్రేకులు',job:'Stops the bike — disc or drum at front, drum or disc at rear.',
+   sg:['Weak braking','Squealing noise','Lever travels all the way in'],
+   ck:'For a disc, check pad thickness and brake-fluid level. For a drum, adjust the free play. Never ride with weak brakes!'}},
+ {te:{n:'బ్యాటరీ',e:'Battery',job:'సెల్ఫ్-స్టార్ట్, లైట్లు, హారన్ కోసం విద్యుత్ ఇస్తుంది.',
+   sg:['హారన్ మొద్దుగా మొగడం','లైట్లు మసకగా వెలగడం','సెల్ఫ్ పడకపోవడం'],
+   ck:'టెర్మినల్స్ శుభ్రంగా, గట్టిగా ఉండాలి. బ్యాటరీ వయసు 2–3 సంవత్సరాలు దాటితే కొత్తది వేయించడం మంచిది.'},
+  en:{n:'Battery',e:'బ్యాటరీ',job:'Supplies electricity for self-start, lights and horn.',
+   sg:['Weak horn','Dim lights','Self-start not working'],
+   ck:'Terminals must be clean and tight. If the battery is over 2–3 years old, replacing it is a good idea.'}},
+ {te:{n:'టైర్లు',e:'Tyres',job:'రోడ్డును పట్టుకోవడం — బ్రేకింగ్, టర్నింగ్ అన్నీ టైర్ల మీదే ఆధారపడతాయి.',
+   sg:['ట్రెడ్ తగ్గిపోవడం','పగుళ్లు','తరచూ పంక్చర్ అవ్వడం'],
+   ck:'వారానికి ఒకసారి గాలి ప్రెషర్ చూడండి (ట్యాంక్/మ్యాన్యువల్ మీద విలువ ఉంటుంది). ట్రెడ్ చాలా తగ్గితే కొత్త టైరు వేయండి.'},
+  en:{n:'Tyres',e:'టైర్లు',job:'Grip the road — braking and turning all depend on the tyres.',
+   sg:['Worn tread','Cracks','Frequent punctures'],
+   ck:'Check air pressure once a week (the value is on the bike or in the manual). If the tread is too low, fit a new tyre.'}}
+);
+/* ---------- Problems data ---------- */
+var PROBLEMS = [
+ {em:'🔑', te:{n:'బైక్ స్టార్ట్ కావడం లేదు',
+   c:['ట్యాంక్‌లో పెట్రోల్ లేదు / ఫ్యూయల్ ట్యాప్ ఆఫ్‌లో ఉంది','కిల్ స్విచ్ ఆఫ్ స్థితిలో ఉంది','బ్యాటరీ డౌన్','స్పార్క్ ప్లగ్ ఖరాబు/తడిగా ఉంది','చలి కాలంలో చోక్ అవసరం (కార్బురేటర్ బైకులు)','FI లోపం (కొత్త బైకులు)'],
+   s:['ట్యాంక్‌లో పెట్రోల్ ఉందా చూడండి; ఫ్యూయల్ ట్యాప్ ON/RESERVE లో ఉంచండి','కిల్ స్విచ్ RUN స్థితిలో ఉందా చూడండి','హారన్, లైట్లు ఆపండి — మొద్దుగా ఉంటే బ్యాటరీ డౌన్','కిక్ స్టార్ట్ ప్రయత్నించండి','కార్బురేటర్ బైకు అయితే చోక్ లాగి ప్రయత్నించండి','అయినా రాకపోతే ప్లగ్ తీసి చూడండి — తడిగా/నల్లగా ఉంటే శుభ్రం చేసి వాపసు పెట్టండి'],
+   f:'ఎక్కువ సార్లు పెట్రోల్, కిల్ స్విచ్, ప్లగ్ ఇవే కారణం. ప్లగ్ మారడం చాలా చౌక.',
+   w:'అన్నీ చూసినా స్టార్ట్ కాకపోతే, లేదా FI లైట్ వస్తుంటే వర్క్‌షాప్‌కి వెళ్లండి.'},
+  en:{n:'Bike does not start',
+   c:['No petrol in tank / fuel tap is OFF','Kill switch is OFF','Battery is down','Spark plug is bad or wet','Cold weather needs choke (carburettor bikes)','FI fault (new bikes)'],
+   s:['Check petrol in the tank; put the fuel tap on ON/RESERVE','Check the kill switch is at RUN','Try horn and lights — if weak, the battery is down','Try the kick start','On a carburettor bike, pull the choke and try','If it still fails, remove the plug — if wet or black, clean it and refit'],
+   f:'Most of the time the cause is petrol, the kill switch or the plug. A new plug is very cheap.',
+   w:'If nothing works, or the FI light is on, go to a workshop.'}},
+ {em:'🌡️', te:{n:'ఇంజిన్ ఎక్కువగా వేడెక్కడం',
+   c:['ఇంజిన్ నూనె తక్కువగా ఉంది','నూనె చాలా పాతదైంది','కూలింగ్ ఫిన్స్ మీద దుమ్ము/నూనె పేరుకుంది','ఎక్కువసేపు ఐడ్లింగ్ / ట్రాఫిక్‌లో ఎక్కువ','తక్కువ గేరులో ఎక్కువ వేగం'],
+   s:['ఇంజిన్ చల్లారిన తర్వాతే డిప్‌స్టిక్‌తో నూనె మట్టం చూడండి','ఫిన్స్ శుభ్రంగా ఉన్నాయా చూడండి','నూనె ఎప్పుడు మార్చారో గుర్తు చేసుకోండి (సాధారణంగా ప్రతి 3000–4000 కి.మీ.)'],
+   f:'నూనె తక్కువగా ఉంటే సరైన గ్రేడ్ నూనె పూయండి; పాతదైతే మార్చండి. ఫిన్స్ శుభ్రం చేయండి.',
+   w:'నూనె సరిగా ఉన్నా వేడెక్కుతూనే ఉంటే, టక్ శబ్దం వస్తుంటే వెంటనే ఆపి మెకానిక్‌ను చూపించండి.',
+   sf:'వేడి ఇంజిన్‌ను ఎప్పుడూ తాకవద్దు — కాలే ప్రమాదం!'},
+  en:{n:'Engine overheating',
+   c:['Engine oil is low','Oil is very old','Dust or oil caked on cooling fins','Long idling / heavy traffic','High speed in low gear'],
+   s:['Only after the engine cools, check oil level with the dipstick','Check the fins are clean','Remember when the oil was last changed (usually every 3000–4000 km)'],
+   f:'If oil is low, top up with the right grade; if old, change it. Clean the fins.',
+   w:'If it still overheats with correct oil, or knocking starts, stop at once and see a mechanic.',
+   sf:'Never touch a hot engine — burn risk!'}},
+ {em:'⛽', te:{n:'మైలేజీ తగ్గడం',
+   c:['ఎయిర్ ఫిల్టర్ మురికిగా ఉంది','టైర్లలో గాలి తక్కువ','స్పార్క్ ప్లగ్ పాతది','చైన్ పొడిగా/గట్టిగా ఉంది','కార్బురేటర్ ట్యూనింగ్ తప్పు','హఠాత్తుగా యాక్సిలరేట్ చేయడం, హఠాత్తుగా బ్రేక్ వేయడం'],
+   s:['ఎయిర్ ఫిల్టర్ చూడండి','టైర్ ప్రెషర్ చూడండి','ప్లగ్ రంగు చూడండి','చైన్ వదులు, గ్రీజు చూడండి'],
+   f:'ఫిల్టర్ శుభ్రం, సరైన ప్రెషర్, కొత్త ప్లగ్, చైన్ లూబ్ — వీటితోనే మైలేజీ మెరుగవుతుంది. సరిగా నడపడం కూడా ముఖ్యం.',
+   w:'వీన్నన్నిటి తర్వాతా మైలేజీ రాకపోతే కార్బురేటర్ ట్యూనింగ్ మెకానిక్ చేయాలి.'},
+  en:{n:'Poor mileage',
+   c:['Dirty air filter','Low tyre pressure','Old spark plug','Dry or tight chain','Wrong carburettor tuning','Hard acceleration and hard braking'],
+   s:['Check the air filter','Check tyre pressure','Check plug colour','Check chain slack and lube'],
+   f:'Clean filter, right pressure, new plug, chain lube — these alone improve mileage. Smooth riding matters too.',
+   w:'If mileage stays poor after all this, a mechanic should tune the carburettor.'}},
+ {em:'⛓️', te:{n:'చైన్ శబ్దం / జెర్క్',
+   c:['చైన్ పొడిగా ఉంది (గ్రీజు లేదు)','చైన్ చాలా వదులుగా లేదా గట్టిగా ఉంది','చైన్-స్ప్రాకెట్ కిట్ తరిగిపోయింది'],
+   s:['మధ్యలో చైన్ వదులు కొలవండి (20–30 మి.మీ.)','చైన్ మీద మురికి/తుప్పు చూడండి','స్ప్రాకెట్ పళ్లు మాటై/వంగి ఉన్నాయా చూడండి'],
+   f:'శుభ్రం చేసి గ్రీజు వేయండి; వదులు సరిచేయండి. కిట్ తరిగితే చైన్ + రెండు స్ప్రాకెట్లు కలిపి మారాలి.',
+   w:'చైన్ తరచూ విడిపోతుంటే లేదా స్ప్రాకెట్ పళ్లు తరిగి ఉంటే వర్క్‌షాప్‌లో కిట్ మారించండి.',
+   sf:'చైన్ వదులు సరిచేసేటప్పుడు ఇంజిన్ ఆపి ఉండాలి; వేళ్లు జాగ్రత్త!'},
+  en:{n:'Chain noise / jerking',
+   c:['Chain is dry (no lube)','Chain too loose or too tight','Chain-sprocket kit is worn out'],
+   s:['Measure chain slack at the middle (20–30 mm)','Look for dirt or rust on the chain','Check whether sprocket teeth are sharp or bent'],
+   f:'Clean and lube; adjust slack. If worn, the chain and both sprockets are changed together.',
+   w:'If the chain keeps coming loose or the teeth are worn, get the kit replaced at a workshop.',
+   sf:'The engine must be off while adjusting the chain; mind your fingers!'}}
+];
+PROBLEMS.push(
+ {em:'🛑', te:{n:'బ్రేకులు బలంగా పట్టడం లేదు',
+   c:['బ్రేక్ ప్యాడ్లు/షూలు తరిగిపోయాయి','బ్రేక్ నూనె తక్కువ (డిస్క్)','లైన్‌లో గాలి చేరింది (డిస్క్)','కేబుల్ సాగింది (డ్రమ్)','డిస్క్/డ్రమ్ మీద నూనె పడింది'],
+   s:['లీవర్/పెడల్ ఎంత లోపలికి వెళ్తుందో చూడండి','డిస్క్ అయితే నూనె మట్టం కిటికీలో చూడండి','ప్యాడ్ మందం చూడండి','డ్రమ్ అయితే నట్‌తో ఫ్రీ-ప్లే సరిచేయండి'],
+   f:'ప్యాడ్లు/షూలు తరిగితే వెంటనే మార్చండి. నూనె తక్కువైతే కారణం కనుగొని పూయించండి.',
+   w:'నూనె లీక్ అవుతుంటే లేదా సరిచేసినా పట్టకపోతే వెంటనే వర్క్‌షాప్‌కి. బ్రేకులతో రాజీ పడవద్దు!',
+   sf:'బ్రేకులు బలహీనంగా ఉన్న బైక్ నడపవద్దు — ప్రమాదం!'},
+  en:{n:'Weak brakes',
+   c:['Brake pads/shoes worn out','Low brake fluid (disc)','Air in the line (disc)','Cable stretched (drum)','Oil on the disc/drum'],
+   s:['Check how far the lever/pedal travels','For a disc, check the fluid level window','Check pad thickness','For a drum, adjust free play with the nut'],
+   f:'If pads or shoes are worn, replace them at once. If fluid is low, find the cause and top up.',
+   w:'If fluid leaks or braking stays weak after adjustment, go to a workshop at once. Never compromise on brakes!',
+   sf:'Do not ride a bike with weak brakes — it is dangerous!'}},
+ {em:'🔋', te:{n:'బ్యాటరీ ఛార్జ్ తగ్గడం',
+   c:['లైట్లు ఆన్ చేసి మర్చిపోయారు','టెర్మినల్స్ వదులుగా/తుప్పుగా ఉన్నాయి','బ్యాటరీ పాతదైంది (2–3 సం.)','ఛార్జింగ్ వ్యవస్థ లోపం'],
+   s:['టెర్మినల్స్ గట్టిగా ఉన్నాయా చూడండి; తుప్పు ఉంటే శుభ్రం చేయండి','బ్యాటరీ మీద తేదీ చూడండి','కొంత దూరం నడిపిన తర్వాత సెల్ఫ్ పడుతుందా చూడండి'],
+   f:'టెర్మినల్స్ శుభ్రం చేసి గట్టిగా కట్టండి. పాత బ్యాటరీ అయితే మార్చండి.',
+   w:'కొత్త బ్యాటరీ వేసినా ఛార్జ్ నిలవకపోతే ఛార్జింగ్ కాయిల్/రెగ్యులేటర్ చూపించాలి.'},
+  en:{n:'Battery draining',
+   c:['Lights left on','Loose or corroded terminals','Old battery (2–3 years)','Charging system fault'],
+   s:['Check the terminals are tight; clean off corrosion','Check the date on the battery','After riding some distance, check if the self-start works'],
+   f:'Clean and tighten the terminals. Replace an old battery.',
+   w:'If even a new battery does not hold charge, the charging coil or regulator must be checked.'}},
+ {em:'💨', te:{n:'తెల్ల పొగ రావడం',
+   c:['ఉదయం చలిగా ఉన్నప్పుడు తేమ కాలడం — ఇది సాధారణం','ఇంజిన్ వేడెక్కినా పొగ ఆగకపోవడం — లోపం ఉండవచ్చు'],
+   s:['ఉదయం కొద్దిసేపు తెల్ల పొగ వచ్చి ఆగిపోతుంటే భయం అవసరం లేదు','నీటి వాసన/తీపి వాసన ఉందా గమనించండి','పొగ నిరంతరంగా వస్తుందా చూడండి'],
+   f:'చలి స్టార్ట్‌పై లేత పొగ సాధారణం; ఇంజిన్ వేడెక్కాక ఆగాలి.',
+   w:'వేడెక్కినా మందంగా తెల్ల పొగ వస్తూనే ఉంటే మెకానిక్‌ను చూపించండి.'},
+  en:{n:'White smoke',
+   c:['Morning cold start burns off moisture — this is normal','Smoke that does not stop after warm-up can mean a fault'],
+   s:['A little white smoke in the morning that stops is no worry','Notice any sweet or unusual smell','Watch whether the smoke keeps coming'],
+   f:'Light smoke on a cold start is normal; it should stop once the engine warms up.',
+   w:'If thick white smoke continues after warm-up, show it to a mechanic.'}},
+ {em:'🔵', te:{n:'నీలి రంగు పొగ రావడం',
+   c:['ఇంజిన్ నూనె కాలుతోంది — పిస్టన్ రింగ్స్ తరిగాయి','వాల్వ్ సీల్స్ పాడయాయి'],
+   s:['నూనె మట్టం తగ్గుతోందా వారానికి చూడండి','యాక్సిలరేట్ చేసినప్పుడు పొగ ఎక్కువవుతుందా చూడండి'],
+   f:'ఇది ఇంజిన్ లోపలి భాగాల లోపం — ఇంటి వద్ద చేయలేని పని.',
+   w:'నీలి పొగ వస్తుంటే ఆలస్యం చేయకుండా వర్క్‌షాప్‌కి వెళ్లండి; ఆలస్యమైతే ఇంజిన్ ఖర్చు పెరుగుతుంది.'},
+  en:{n:'Blue smoke',
+   c:['The engine is burning oil — piston rings are worn','Valve seals have failed'],
+   s:['Check weekly whether the oil level is dropping','See if the smoke increases when you accelerate'],
+   f:'This is a fault inside the engine — not a home job.',
+   w:'Go to a workshop without delay; waiting makes the engine repair costlier.'}},
+ {em:'⚙️', te:{n:'గేరు జారడం / గేరు మారడం కష్టం',
+   c:['క్లచ్ అడ్జస్ట్‌మెంట్ తప్పు','క్లచ్ ప్లేట్స్ తరిగిపోయాయి','గేర్ నూనె తక్కువ/పాతది'],
+   s:['క్లచ్ లీవర్ ఫ్రీ-ప్లే చూడండి','గేరు మార్చుకున్నప్పుడు క్రాక్ శబ్దం వస్తుందా గమనించండి','నూనె మట్టం చూడండి'],
+   f:'లీవర్ ఫ్రీ-ప్లే సరిచేయడం ఇంటి పని. దానితో సరిపోకపోతే క్లచ్ ప్లేట్స్ మారాలి.',
+   w:'అడ్జస్ట్ చేసినా గేరు జారుతూనే ఉంటే వర్క్‌షాప్‌లో క్లచ్ ప్లేట్స్ మారించండి.'},
+  en:{n:'Gear slipping / hard gear change',
+   c:['Wrong clutch adjustment','Clutch plates worn out','Low or old gearbox oil'],
+   s:['Check the clutch-lever free play','Notice if a clunk comes while changing gears','Check the oil level'],
+   f:'Adjusting the lever free play is a home job. If that does not fix it, clutch plates need replacement.',
+   w:'If gears still slip after adjustment, get clutch plates replaced at a workshop.'}}
+);
+</script>
+<script>
+/* ---------- UI logic ---------- */
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, cls, txt){
+  var d = document.createElement(tag);
+  if(cls) d.className = cls;
+  if(txt !== undefined) d.textContent = txt;
+  return d;
+}
+function li(items, ordered){
+  var u = el(ordered ? 'ol' : 'ul');
+  (items||[]).forEach(function(x){ u.appendChild(el('li','',x)); });
+  return u;
+}
+
+function renderStatic(){
+  var t = T[LANG];
+  document.documentElement.lang = LANG;
+  $('h-title').textContent = t.htitle;
+  $('lang-btn').textContent = t.langbtn;
+  $('safety-txt').textContent = t.safety;
+  $('tabbtn-engine').textContent = t.tabEngine;
+  $('tabbtn-parts').textContent = t.tabParts;
+  $('tabbtn-problems').textContent = t.tabProblems;
+  $('spd-lbl').textContent = t.speed;
+  $('orbit-hint').textContent = t.orbit;
+  $('engine-caption').textContent = t.caption;
+  $('parts-title').textContent = t.partsTitle;
+  $('problems-title').textContent = t.problemsTitle;
+  $('disclaimer').textContent = t.disclaimer;
+  $('foot-note').textContent = t.foot;
+  // stroke cards
+  var sc = $('stroke-cards'); sc.innerHTML = '';
+  t.strokes.forEach(function(s, i){
+    var c = el('div','scard');
+    var h = el('h4');
+    var dot = el('span','dot'); dot.style.background = ['#38bdf8','#facc15','#f97316','#a3a3a3'][i];
+    h.appendChild(dot); h.appendChild(el('span','',s.n));
+    c.appendChild(h); c.appendChild(el('p','',s.d));
+    sc.appendChild(c);
+  });
+}
+
+function renderParts(){
+  var t = T[LANG], box = $('parts-list'); box.innerHTML = '';
+  PARTS.forEach(function(p, i){
+    var d = p[LANG];
+    var card = el('div','part');
+    var btn = el('button');
+    btn.appendChild(el('span','pnum', String(i+1)));
+    var nm = el('span','nm');
+    nm.appendChild(el('div','a', d.n));
+    nm.appendChild(el('div','b', d.e));
+    btn.appendChild(nm);
+    btn.appendChild(el('span','arw','›'));
+    var body = el('div','pbody');
+    body.appendChild(el('h5','',t.job)); body.appendChild(el('p','',d.job));
+    body.appendChild(el('h5','',t.signs)); body.appendChild(li(d.sg,false));
+    body.appendChild(el('h5','',t.check)); body.appendChild(el('p','',d.ck));
+    btn.addEventListener('click', function(){ card.classList.toggle('open'); });
+    card.appendChild(btn); card.appendChild(body);
+    box.appendChild(card);
+  });
+}
+
+var openProb = -1;
+function renderProblems(){
+  var t = T[LANG], box = $('problems-list'); box.innerHTML = '';
+  PROBLEMS.forEach(function(p, i){
+    var d = p[LANG];
+    var b = el('button','prob' + (i===openProb ? ' on' : ''));
+    b.appendChild(el('span','em', p.em));
+    b.appendChild(el('span','', d.n));
+    b.addEventListener('click', function(){
+      openProb = (openProb === i) ? -1 : i;
+      renderProblems(); renderProbDetail();
+    });
+    box.appendChild(b);
+  });
+  renderProbDetail();
+}
+function renderProbDetail(){
+  var t = T[LANG], det = $('problem-detail');
+  det.innerHTML = '';
+  if(openProb < 0){ det.classList.remove('on'); return; }
+  det.classList.add('on');
+  var d = PROBLEMS[openProb][LANG];
+  det.appendChild(el('h3','', PROBLEMS[openProb].em + ' ' + d.n));
+  det.appendChild(el('h5','',t.causes)); det.appendChild(li(d.c,true));
+  det.appendChild(el('h5','',t.steps)); det.appendChild(li(d.s,true));
+  det.appendChild(el('h5','',t.fix)); det.appendChild(el('p','',d.f));
+  if(d.sf){ var s2 = el('div','safe2'); s2.appendChild(el('b','',t.sf + ': ')); s2.appendChild(el('span','',d.sf)); det.appendChild(s2); }
+  var w = el('div','ws'); w.appendChild(el('b','',t.ws + ': ')); w.appendChild(el('span','',d.w));
+  det.appendChild(w);
+  det.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    var tab = b.getAttribute('data-tab');
+    ['engine','parts','problems'].forEach(function(k){
+      $('sec-'+k).classList.toggle('on', k === tab);
+    });
+  });
+});
+$('lang-btn').addEventListener('click', function(){
+  LANG = (LANG === 'te') ? 'en' : 'te';
+  renderStatic(); renderParts(); renderProblems();
+  updateStrokeLabel();
+});
+renderStatic(); renderParts(); renderProblems();
+(function(){
+  var h = (location.hash || '').replace('#','');
+  if(['engine','parts','problems'].indexOf(h) >= 0){
+    document.querySelector('.tab[data-tab="' + h + '"]').click();
+  }
+})();
+</script>
+<script>
+/* ---------- 3D 4-stroke engine (simplified) ---------- */
+var playing = true, theta = 0, speedF = 1, sparkT = 0;
+var pillColors = ['st0','st1','st2','st3'];
+function updateStrokeLabel(){
+  var idx = Math.floor((theta % (Math.PI*4)) / Math.PI);
+  var t = T[LANG];
+  var pill = $('stroke-pill');
+  pill.textContent = String(idx+1);
+  pill.className = 'strokepill ' + pillColors[idx];
+  $('stroke-name').textContent = t.strokes[idx].n;
+}
+(function initGL(){
+  var canvas = $('gl');
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true});
+  } catch(e){
+    var fb = el('div','gl-fallback', T.te.glfail + ' / ' + T.en.glfail);
+    canvas.parentNode.replaceChild(fb, canvas);
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0e1730);
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(4.6, 3.4, 5.4);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.9);
+  dl.position.set(4, 8, 5); scene.add(dl);
+  var dl2 = new THREE.DirectionalLight(0x88aaff, 0.35);
+  dl2.position.set(-5, 3, -4); scene.add(dl2);
+
+  var M = {
+    block: new THREE.MeshStandardMaterial({color:0x3b82a0, transparent:true, opacity:0.22, roughness:0.4, metalness:0.3, side:THREE.DoubleSide}),
+    metal: new THREE.MeshStandardMaterial({color:0x9aa4ad, roughness:0.35, metalness:0.75}),
+    dark:  new THREE.MeshStandardMaterial({color:0x46536a, roughness:0.5, metalness:0.6}),
+    piston:new THREE.MeshStandardMaterial({color:0xf97316, roughness:0.35, metalness:0.5}),
+    valve: new THREE.MeshStandardMaterial({color:0xd8dee6, roughness:0.3, metalness:0.8}),
+    plug:  new THREE.MeshStandardMaterial({color:0xe8e4d8, roughness:0.6, metalness:0.1}),
+    wheel: new THREE.MeshStandardMaterial({color:0x38bdf8, roughness:0.4, metalness:0.6})
+  };
+  var g = new THREE.Group(); scene.add(g);
+  // engine block (transparent)
+  var block = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.6, 1.9), M.block);
+  block.position.y = 2.0; g.add(block);
+  // cylinder head
+  var head = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.5, 1.9), M.dark);
+  head.position.y = 3.5; g.add(head);
+  // cooling fins
+  for(var fi=0; fi<4; fi++){
+    var fin = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.09, 2.1), M.dark);
+    fin.position.y = 1.1 + fi*0.55; g.add(fin);
+  }
+  // piston
+  var piston = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.72, 28), M.piston);
+  g.add(piston);
+  // connecting rod
+  var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1, 16), M.metal);
+  g.add(rod);
+  // crankshaft group
+  var crank = new THREE.Group(); g.add(crank);
+  var axle = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.6, 20), M.dark);
+  axle.rotation.x = Math.PI/2; crank.add(axle);
+  var R = 0.55, L = 1.9;
+  var web1 = new THREE.Mesh(new THREE.BoxGeometry(0.3, R*2, 0.28), M.metal);
+  web1.position.set(0, R/2, 0.55); crank.add(web1);
+  var web2 = web1.clone(); web2.position.z = -0.55; crank.add(web2);
+  var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 1.4, 16), M.metal);
+  pin.rotation.x = Math.PI/2; pin.position.y = R; crank.add(pin);
+  var fly = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.22, 32), M.wheel);
+  fly.rotation.x = Math.PI/2; fly.position.z = 1.5; crank.add(fly);
+  // valves
+  var vIn = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.0, 12), M.valve);
+  vIn.position.set(0.48, 3.9, 0); g.add(vIn);
+  var vEx = vIn.clone(); vEx.position.x = -0.48; g.add(vEx);
+  // spark plug + spark
+  var plug = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.55, 10), M.plug);
+  plug.position.set(0, 3.95, 0.45); g.add(plug);
+  var spark = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10),
+    new THREE.MeshBasicMaterial({color:0xfff36b, transparent:true, opacity:0}));
+  spark.position.set(0, 3.1, 0.45); g.add(spark);
+  var sparkLight = new THREE.PointLight(0xffe066, 0, 4);
+  sparkLight.position.copy(spark.position); g.add(sparkLight);
+  // floor grid
+  var grid = new THREE.GridHelper(10, 20, 0x2b3a5e, 0x1c2a4a);
+  grid.position.y = -1.0; scene.add(grid);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 1.9, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 3; controls.maxDistance = 14;
+  controls.maxPolarAngle = Math.PI * 0.55;
+
+  function resize(){
+    var w = canvas.parentNode.clientWidth, h = 340;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  $('play-btn').addEventListener('click', function(){
+    playing = !playing;
+    $('play-btn').textContent = playing ? T[LANG].pause : T[LANG].play;
+  });
+  $('play-btn').textContent = T[LANG].pause;
+  $('spd').addEventListener('input', function(){ speedF = this.value / 100; });
+
+  var up = new THREE.Vector3(0,1,0), dir = new THREE.Vector3();
+  var lastT = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt = Math.min((now - lastT)/1000, 0.05); lastT = now;
+    if(playing) theta += 2.4 * speedF * dt;
+    var s = Math.sin(theta), c = Math.cos(theta);
+    var pistonY = R*c + Math.sqrt(L*L - R*R*s*s);
+    piston.position.y = pistonY;
+    // rod from piston pin (0, pistonY) to crank pin (R*s, R*c)
+    var px=0, py=pistonY, cx=R*s, cy=R*c;
+    var mx=(px+cx)/2, my=(py+cy)/2;
+    rod.position.set(mx, my, 0);
+    dir.set(px-cx, py-cy, 0);
+    var len = dir.length();
+    rod.scale.set(1, len, 1);
+    rod.quaternion.setFromUnitVectors(up, dir.normalize());
+    crank.rotation.z = -theta;
+    // valves
+    var cyc = theta % (Math.PI*4);
+    var idx = Math.floor(cyc / Math.PI);
+    var prog = (cyc / Math.PI) - idx;
+    var lift = Math.sin(prog * Math.PI) * 0.22;
+    vIn.position.y = 3.9 - (idx===0 ? lift : 0);
+    vEx.position.y = 3.9 - (idx===3 ? lift : 0);
+    // spark at start of power stroke
+    if(idx===2 && prog < 0.12) sparkT = 0.18;
+    if(sparkT > 0){
+      sparkT -= dt;
+      var k = Math.max(sparkT,0)/0.18;
+      spark.material.opacity = k;
+      sparkLight.intensity = 2.2 * k;
+    }
+    updateStrokeLabel();
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
