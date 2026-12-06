@@ -136,6 +136,15 @@ h2.sec{font-size:18px;margin:4px 0 10px}
 .mini{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0e1730}
 .minigl{display:block;width:100%;height:210px;touch-action:none}
 .minicap{font-size:12.5px;color:var(--mut);padding:8px 10px;border-top:1px solid var(--line)}
+.vbtn{margin:0 0 10px;border:1px solid var(--acc2);background:transparent;color:var(--acc2);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.vbtn.on{background:var(--acc2);color:#0b1220}
+.bikemapgl{height:230px}
+@keyframes warnblink{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 16px 3px rgba(250,204,21,.5)}}
+@keyframes wsblink{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 16px 3px rgba(239,68,68,.55)}}
+.safe2{animation:warnblink 1.6s ease-in-out infinite}
+.ws{animation:wsblink 1.6s ease-in-out infinite}
+.safety{animation:warnblink 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.safe2,.ws,.safety{animation:none}}
 footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--mut)}
 footer .f1{margin-bottom:6px}
 .gl-fallback{padding:30px 16px;text-align:center;font-size:14px;color:var(--mut)}
@@ -196,6 +205,7 @@ footer .f1{margin-bottom:6px}
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
 <script src="mini3d.js"></script>
+<script src="bike-map.js"></script>
 <script>
 /* ---------- Language data ---------- */
 var LANG = 'te';
@@ -469,6 +479,11 @@ function renderParts(){
     btn.appendChild(nm);
     btn.appendChild(el('span','arw','›'));
     var body = el('div','pbody');
+    var vb = el('button','vbtn','\uD83D\uDD0A '+(LANG==='te'?'వినండి':'Listen'));
+    vb.addEventListener('click', function(ev){ ev.stopPropagation(); toggleSpeak(vb, speakPart(i)); });
+    body.appendChild(vb);
+    var loc = el('div','mini bikeloc');
+    body.appendChild(loc);
     body.appendChild(el('h5','',t.job)); body.appendChild(el('p','',d.job));
     body.appendChild(el('h5','',t.signs)); body.appendChild(li(d.sg,false));
     body.appendChild(el('h5','',t.check)); body.appendChild(el('p','',d.ck));
@@ -479,10 +494,11 @@ function renderParts(){
       var all = box.querySelectorAll('.part.open');
       for(var k=0;k<all.length;k++){
         all[k].classList.remove('open');
-        var m = all[k].querySelector('.mini');
-        if(m) Mini3D.unmount(m);
+        var ms = all[k].querySelectorAll('.mini');
+        for(var k2=0;k2<ms.length;k2++) Mini3D.unmount(ms[k2]);
       }
-      if(willOpen){ card.classList.add('open'); Mini3D.mount(mini,'p'+i); }
+      if(willOpen){ card.classList.add('open'); BikeMap.mount(loc,'p',i); Mini3D.mount(mini,'p'+i); }
+      else stopSpeak();
     });
     card.appendChild(btn); card.appendChild(body);
     box.appendChild(card);
@@ -490,6 +506,40 @@ function renderParts(){
 }
 
 var openProb = -1;
+var curVBtn = null;
+function stopSpeak(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+function doSpeak(text,btn){
+  if(!('speechSynthesis' in window)) return false;
+  try{
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = (LANG==='te') ? 'te-IN' : 'en-IN';
+    u.rate = 0.95;
+    var vs = speechSynthesis.getVoices() || [];
+    for(var i=0;i<vs.length;i++){
+      var vl = (vs[i].lang||'').toLowerCase().replace('_','-');
+      if((LANG==='te' && vl.indexOf('te')===0) || (LANG==='en' && vl==='en-in')){ u.voice = vs[i]; break; }
+    }
+    if(btn) u.onend = function(){ btn.classList.remove('on'); if(curVBtn===btn) curVBtn=null; };
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function toggleSpeak(btn,text){
+  stopSpeak();
+  if(curVBtn===btn){ btn.classList.remove('on'); curVBtn=null; return; }
+  if(curVBtn) curVBtn.classList.remove('on');
+  if(doSpeak(text,btn)){ btn.classList.add('on'); curVBtn=btn; }
+}
+function speakPart(i){
+  var d=PARTS[i][LANG], t=T[LANG];
+  return d.n+'. '+t.job+': '+d.job+'. '+t.signs+': '+d.sg.join(', ')+'. '+t.check+': '+d.ck;
+}
+function speakProb(i){
+  var d=PROBLEMS[i][LANG], t=T[LANG];
+  var out=d.n+'. '+t.causes+': '+d.c.join(', ')+'. '+t.steps+': '+d.s.join(', ')+'. '+t.fix+': '+d.f+'. '+t.ws+': '+d.w;
+  if(d.sf) out+='. '+t.sf+': '+d.sf;
+  return out;
+}
 function renderProblems(){
   var t = T[LANG], box = $('problems-list'); box.innerHTML = '';
   PROBLEMS.forEach(function(p, i){
@@ -507,19 +557,26 @@ function renderProblems(){
 }
 function renderProbDetail(){
   var t = T[LANG], det = $('problem-detail');
-  var old = det.querySelector('.mini');
-  if(old) Mini3D.unmount(old);
+  var olds = det.querySelectorAll('.mini');
+  for(var z2=0;z2<olds.length;z2++) Mini3D.unmount(olds[z2]);
+  stopSpeak();
   det.innerHTML = '';
   if(openProb < 0){ det.classList.remove('on'); return; }
   det.classList.add('on');
   var d = PROBLEMS[openProb][LANG];
   det.appendChild(el('h3','', PROBLEMS[openProb].em + ' ' + d.n));
+  var vb2 = el('button','vbtn','\uD83D\uDD0A '+(LANG==='te'?'వినండి':'Listen'));
+  vb2.addEventListener('click', function(){ toggleSpeak(vb2, speakProb(openProb)); });
+  det.appendChild(vb2);
   det.appendChild(el('h5','',t.causes)); det.appendChild(li(d.c,true));
   det.appendChild(el('h5','',t.steps)); det.appendChild(li(d.s,true));
   det.appendChild(el('h5','',t.fix)); det.appendChild(el('p','',d.f));
   if(d.sf){ var s2 = el('div','safe2'); s2.appendChild(el('b','',t.sf + ': ')); s2.appendChild(el('span','',d.sf)); det.appendChild(s2); }
   var w = el('div','ws'); w.appendChild(el('b','',t.ws + ': ')); w.appendChild(el('span','',d.w));
   det.appendChild(w);
+  var loc2 = el('div','mini bikeloc');
+  det.appendChild(loc2);
+  BikeMap.mount(loc2, 'q', openProb);
   var mini = el('div','mini');
   det.appendChild(mini);
   Mini3D.mount(mini, 'q' + openProb);
@@ -538,6 +595,7 @@ document.querySelectorAll('.tab').forEach(function(b){
 });
 $('lang-btn').addEventListener('click', function(){
   LANG = (LANG === 'te') ? 'en' : 'te';
+  stopSpeak();
   renderStatic(); renderParts(); renderProblems();
   updateStrokeLabel();
   Mini3D.caps();
@@ -574,11 +632,13 @@ function updateStrokeLabel(){
     return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0e1730);
   var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   camera.position.set(4.6, 3.4, 5.4);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  scene.add(new THREE.HemisphereLight(0xdfeaff, 0x2a2118, 0.8));
   var dl = new THREE.DirectionalLight(0xffffff, 0.9);
   dl.position.set(4, 8, 5); scene.add(dl);
   var dl2 = new THREE.DirectionalLight(0x88aaff, 0.35);

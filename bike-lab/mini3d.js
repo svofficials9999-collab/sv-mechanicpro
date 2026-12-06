@@ -144,27 +144,48 @@ SC.p4 = {cam:[2.6,2.0,3.2], tg:[0,1.2,0], b:function(g){
   s.light.intensity=on?2.5:0;
   H.flash(s.tipm,t,4); // worn/carboned electrode
 }};
-/* p5 clutch: flywheel always spins; plate engages/disengages */
-SC.p5 = {cam:[3.4,2.2,4.6], tg:[0,1.2,0], b:function(g){
-  var s={};
-  s.fly=H.cyl(1.0,1.0,.25,DRK,28); s.fly.rotation.x=Math.PI/2; s.fly.position.set(-0.7,1.2,0); g.add(s.fly);
-  var mark=H.box(.18,.18,.3,ORG); mark.position.set(0,.8,0); s.fly.add(mark);
-  s.plate=H.cyl(.8,.8,.16,H.mat(0xf97316,.5,.3),26); s.plate.rotation.x=Math.PI/2; g.add(s.plate);
-  var mark2=H.box(.15,.15,.2,YEL); mark2.position.set(0,.62,0); s.plate.add(mark2);
-  s.cover=H.cyl(1.05,1.05,.3,GLS,28); s.cover.rotation.x=Math.PI/2; s.cover.position.set(0.9,1.2,0); g.add(s.cover);
-  s.fric=H.cyl(.84,.84,.05,H.mat(0xef4444,.6,.2),26); s.fric.rotation.x=Math.PI/2; g.add(s.fric);
+/* p5 clutch: flywheel, friction+steel plate pack, pressure plate, springs */
+SC.p5 = {cam:[3.6,2.2,4.8], tg:[0,1.2,0], b:function(g){
+  var s={plates:[]};
+  var IN=new THREE.MeshStandardMaterial({color:0xc7ccd4,roughness:.25,metalness:.9});
+  var FRI=new THREE.MeshStandardMaterial({color:0xb3541e,roughness:.7,metalness:.15});
+  var PR=new THREE.MeshStandardMaterial({color:0x8f98a5,roughness:.35,metalness:.8});
+  s.fly=H.cyl(1.0,1.0,.22,new THREE.MeshStandardMaterial({color:0x3a4356,roughness:.4,metalness:.7}),36);
+  s.fly.rotation.x=Math.PI/2; s.fly.position.set(0,1.2,-0.75); g.add(s.fly);
+  for(var b=0;b<8;b++){var bolt=H.sph(.05,IN,8);var a=b/8*Math.PI*2;bolt.position.set(Math.cos(a)*.72,Math.sin(a)*.72,0);s.fly.add(bolt);}
+  s.pack=new THREE.Group(); g.add(s.pack);
+  for(var i=0;i<6;i++){
+    var mt=(i%2===0)?FRI:IN;
+    var pl=H.cyl(.8,.8,.05,mt,32);
+    pl.rotation.x=Math.PI/2; pl.position.z=i*0.075;
+    s.pack.add(pl); s.plates.push(pl);
+  }
+  s.pack.position.set(0,1.2,-0.35);
+  s.press=H.cyl(.88,.88,.12,PR,32); s.press.rotation.x=Math.PI/2; s.press.position.set(0,1.2,0.2); g.add(s.press);
+  s.cover=H.cyl(.95,.95,.3,new THREE.MeshStandardMaterial({color:0x2b3446,roughness:.5,metalness:.6,transparent:true,opacity:.3}),32);
+  s.cover.rotation.x=Math.PI/2; s.cover.position.set(0,1.2,0.75); g.add(s.cover);
+  s.springs=[];
+  for(var j=0;j<6;j++){
+    var sp=H.cyl(.055,.055,.28,new THREE.MeshStandardMaterial({color:0xfacc15,roughness:.3,metalness:.7}),8);
+    var a2=j/6*Math.PI*2;
+    sp.position.set(Math.cos(a2)*.55,1.2+Math.sin(a2)*.55,0.55);
+    sp.rotation.x=Math.PI/2;
+    g.add(sp); s.springs.push(sp);
+  }
+  var sh=H.cyl(.09,.09,2.4,IN,12); sh.rotation.x=Math.PI/2; sh.position.set(0,1.2,0.4); g.add(sh);
   return s;
  }, u:function(s,dt,t){
-  var cyc=t%3.0, engaged=cyc>1.2;
-  s.sp = s.sp||0; s.plateSpin=s.plateSpin||0;
-  var target=engaged?1:0;
-  s.sp += (target-s.sp)*Math.min(dt*2,1);
-  s.fly.rotation.z += dt*4;
-  s.plateSpin += dt*4*s.sp;
-  s.plate.rotation.z=s.plateSpin;
-  var px=0.55-0.22*s.sp;
-  s.plate.position.set(px,1.2,0); s.fric.position.set(px-0.11,1.2,0);
-  H.flash(s.fric,t,4); // friction plate wears
+  var cyc=t%3.4, engaged=cyc>1.4;
+  s.sp=s.sp||0; s.rot=s.rot||0;
+  s.sp+=((engaged?1:0)-s.sp)*Math.min(dt*1.8,1);
+  s.fly.rotation.z+=dt*4;
+  s.rot+=dt*4*s.sp;
+  s.pack.rotation.z=s.rot; s.press.rotation.z=s.rot;
+  var pz=-0.35-0.22*s.sp;
+  s.pack.position.z=pz;
+  s.press.position.z=0.2-0.22*s.sp;
+  for(var j=0;j<s.springs.length;j++){s.springs[j].position.z=0.55-0.22*s.sp;}
+  H.flash(s.plates[0],t,4); // friction plate wears
 }};
 
 /* p6 chain & sprocket: links travel a stadium path */
@@ -423,27 +444,39 @@ SC.q7 = {cam:[3.6,2.2,4.4], tg:[0,1.0,0], b:function(g){
   H.flash(s.rings,t,3.5); // worn rings burn oil
 }};
 
-/* q8 gear slip: two gears, driven one slips back at mesh point */
-SC.q8 = {cam:[3.4,2.2,4.2], tg:[0,1.2,0], b:function(g){
+/* q8 gear slip: toothed gear pair on shafts, slip at mesh */
+SC.q8 = {cam:[3.2,2.0,4.4], tg:[0,1.2,0], b:function(g){
   var s={};
-  function gear(r,mt){
+  var STL=new THREE.MeshStandardMaterial({color:0xb9c1cc,roughness:.25,metalness:.9});
+  var STL2=new THREE.MeshStandardMaterial({color:0x8f98a5,roughness:.3,metalness:.85});
+  function gear(r,nt,mt){
     var gr=new THREE.Group();
-    var c=H.cyl(r,r,.3,mt,24); c.rotation.x=Math.PI/2; gr.add(c);
-    for(var i=0;i<10;i++){var th=H.box(.16,.22,.28,mt);var a=i/10*Math.PI*2;
-      th.position.set(Math.cos(a)*(r+0.06),Math.sin(a)*(r+0.06),0);th.rotation.z=a;gr.add(th);}
+    var body=H.cyl(r,r,.24,mt,40); body.rotation.x=Math.PI/2; gr.add(body);
+    var hubc=H.cyl(r*.32,r*.32,.34,mt,20); hubc.rotation.x=Math.PI/2; gr.add(hubc);
+    for(var i=0;i<nt;i++){
+      var a=i/nt*Math.PI*2;
+      var th=H.box(.13,.15,.24,mt);
+      th.position.set(Math.cos(a)*(r+0.05),Math.sin(a)*(r+0.05),0);
+      th.rotation.z=a; th.rotation.y=0.35; // helical-style slant
+      gr.add(th);
+    }
     return gr;
   }
-  s.g1=gear(0.75,MET); s.g1.position.set(-0.85,1.2,0); g.add(s.g1);
-  s.g2=gear(0.75,ORG); s.g2.position.set(0.85,1.2,0); g.add(s.g2);
-  s.mesh=H.sph(.12,H.mat(0xef4444,.4,.3),8); s.mesh.position.set(0,1.2,0.2); g.add(s.mesh);
+  s.g1=gear(.7,18,STL); s.g1.position.set(-.78,1.2,0); g.add(s.g1);
+  s.g2=gear(.7,18,STL2); s.g2.position.set(.78,1.2,0); g.add(s.g2);
+  var sh1=H.cyl(.08,.08,1.7,STL,10); sh1.rotation.x=Math.PI/2; sh1.position.set(-.78,1.2,0); g.add(sh1);
+  var sh2=H.cyl(.08,.08,1.7,STL2,10); sh2.rotation.x=Math.PI/2; sh2.position.set(.78,1.2,0); g.add(sh2);
+  var fork=H.box(.46,.07,.5,STL2); fork.position.set(.78,.52,0); g.add(fork);
+  var fstem=H.cyl(.04,.04,.5,STL2,8); fstem.position.set(.78,.28,0); g.add(fstem);
+  s.mesh=H.sph(.11,H.mat(0xef4444,.4,.3),8); s.mesh.position.set(0,1.2,.26); g.add(s.mesh);
   return s;
  }, u:function(s,dt,t){
   s.a1=(s.a1||0)+dt*2.2;
-  var slip=(t%3.0)>2.2; // slip event
-  if(!slip) s.a2=-s.a1; else s.a2=-s.a1+Math.sin(t*30)*0.12+0.35; // judders back
+  var slip=(t%3.0)>2.2;
+  if(!slip) s.a2=-s.a1+0.19; else s.a2=-s.a1+0.19+Math.sin(t*30)*0.1+0.3;
   s.g1.rotation.z=s.a1; s.g2.rotation.z=s.a2;
-  var on=slip; s.mesh.material.emissive=new THREE.Color(0xef4444);
-  s.mesh.material.emissiveIntensity=on?1:0;
+  s.mesh.material.emissive=new THREE.Color(0xef4444);
+  s.mesh.material.emissiveIntensity=slip?1:0.05;
 }};
 
 /* ---- captions (bilingual) ---- */
@@ -464,11 +497,13 @@ function mount(box,key){
   catch(e){ box.removeChild(cv); return; }
   r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   var w=box.clientWidth||300, h=210; r.setSize(w,h,false);
+  if('outputColorSpace' in r && THREE.SRGBColorSpace) r.outputColorSpace=THREE.SRGBColorSpace;
+  r.toneMapping=THREE.ACESFilmicToneMapping;
   var sc=new THREE.Scene();
   var cam=new THREE.PerspectiveCamera(42,w/h,0.1,60);
   var def=SC[key]; if(!def)return;
   cam.position.set.apply(cam.position,def.cam||[3.4,2.4,4.4]);
-  sc.add(new THREE.AmbientLight(0xffffff,0.6));
+  sc.add(new THREE.HemisphereLight(0xdfeaff,0x2a2118,0.75));
   var d=new THREE.DirectionalLight(0xffffff,0.85); d.position.set(4,7,5); sc.add(d);
   var g=new THREE.Group(); sc.add(g);
   var st=def.b(g)||{};
