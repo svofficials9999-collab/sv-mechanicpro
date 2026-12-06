@@ -902,11 +902,11 @@ function updateStrokeLabel(){
   var cv=$('livecv'); if(!cv) return;
   var ctx=cv.getContext('2d'), IW=472, IH=300;
   var img=new Image(); img.src='img/bike-hd.webp';
-  var REAR={cx:90,cy:213,rx:50,ry:50}, FRONT={cx:390,cy:220,rx:52,ry:46};
+  var REAR={cx:90,cy:213,rx:50,ry:50}, FRONT={cx:390,cy:221,rx:50,ry:50};
   var RPOLY=[[88,160],[106,160],[124,168],[142,190],[168,212],[204,232],[218,250],[206,264],[172,248],[150,234],[138,224],[120,218],[104,222],[94,204],[86,184]];
   var FPOLY=[[326,160],[376,160],[390,185],[399,205],[399,232],[384,232],[375,224],[352,224],[352,200],[335,196],[326,190]];
   var RSP={x:90,y:214,r:19}, FSP={x:227,y:216,r:12};
-  var ROT_R={x:89,y:215,r:23}, ROT_F={x:390,y:221,r:30,ry:27};
+  var ROT_R={x:89,y:215,r:23}, ROT_F={x:390,y:221,r:29,ry:29};
   REAR.pl=RPOLY; FRONT.pl=FPOLY; var K=3; var wR=null,wF=null,ang=0,spd=1.6,braking=false,dash=0,lastT=0,zoom=1,road=0,puffs=[],puffT=0;
   function mk(c){ var d=c.rx*2*K, oc=document.createElement('canvas'); oc.width=d; oc.height=d;
     var g=oc.getContext('2d'); g.beginPath(); g.arc(d/2,d/2,d/2,0,6.2832); g.clip();
