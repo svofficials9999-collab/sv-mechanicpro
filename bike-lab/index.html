@@ -1525,5 +1525,15 @@ function updateStrokeLabel(){
 <script src="bike3d.js"></script>
 <script src="car3d-data.js"></script>
 <script src="car3d.js"></script>
-<script>if(window.top!==window.self){['install-btn','install-credit'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='none'})}</script></body>
+<script>if(window.top!==window.self){['install-btn','install-credit'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='none'})}</script><style>
+#install-btn{top:64px!important;bottom:auto!important;right:10px!important;width:68px!important;height:68px!important;flex-direction:column;gap:0!important;z-index:200!important}
+#install-btn .it{display:block!important;font-size:0!important;font-weight:900;letter-spacing:.3px;line-height:1.1;text-align:center;max-width:60px;white-space:normal}
+#install-btn .ig{font-size:24px!important}#install-btn .it:after{content:'APP INSTALL';font-size:9px;font-weight:900;display:block}
+#dual{display:flex;gap:8px;margin:6px 82px 10px 0}
+#dual a{flex:1;text-align:center;text-decoration:none;color:#fff;font-weight:900;font-size:14px;padding:11px 6px;border-radius:14px;line-height:1.3;border:1px solid #ffffff55;box-shadow:0 4px 0 #1e1b4b,0 8px 12px #0007;text-shadow:0 1px 0 #0006}
+#dual a.m{background:linear-gradient(135deg,#f59e0b,#dc2626)}#dual a.b{background:linear-gradient(135deg,#0ea5e9,#7c3aed)}
+</style>
+<script>(function(){ if(window.top!==window.self) return; function go(){ var w=document.querySelector('.wrap'); if(!w||document.getElementById('dual')) return; var d=document.createElement('div'); d.id='dual'; d.innerHTML='<a class="m" href="../">📘 SV MECHONIC PRO<br><small>కోర్సులు · Courses</small></a><a class="b" href="./">🏍🚗 Bike Lab 3D<br><small>మీరు ఇక్కడ ఉన్నారు</small></a>'; w.insertBefore(d,w.firstChild); }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); setTimeout(go,600); })();</script>
+</body>
 </html>
