@@ -134,7 +134,7 @@
   labels();
   document.getElementById('lang-btn').addEventListener('click',function(){ setTimeout(labels,0); });
   tb.addEventListener('click',function(){ document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); }); tb.classList.add('on');
-    ['live','engine','asm','parts','problems','real3d'].forEach(function(k){ var e=$('sec-'+k); if(e) e.classList.toggle('on',k==='real3d'); });
+    ['live','engine','asm','parts','problems','real3d','fullbike'].forEach(function(k){ var e=$('sec-'+k); if(e) e.classList.toggle('on',k==='real3d'); });
     if(!R){ try{ init(); }catch(e){ $('r3cap').textContent='WebGL unavailable'; } } setTimeout(onSize,30); if(window.__hp) window.__hp(); });
   window.addEventListener('resize',onSize);
   // existing tabs must hide this section

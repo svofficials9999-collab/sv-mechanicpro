@@ -742,7 +742,7 @@ $('lang-btn').addEventListener('click', function(){
 renderStatic(); renderParts(); renderProblems();
 (function(){
   var h = (location.hash || '').replace('#','');
-  if(['live','engine','asm','parts','problems','real3d'].indexOf(h) >= 0){
+  if(['live','engine','asm','parts','problems','real3d','fullbike'].indexOf(h) >= 0){
     document.querySelector('.tab[data-tab="' + h + '"]').click();
   }
 })();
@@ -1131,7 +1131,7 @@ function updateStrokeLabel(){
   var cv=$('asmcv'); if(!cv) return; var ctx=cv.getContext('2d');
   var DATA={
    bike:{img:'img/bike-hd.webp',W:472,H:300,steps:[
-    {n:{te:'ఫ్రేమ్, స్వింగ్‌ఆర్మ్',en:'Frame and swingarm'},d:{te:'బైక్ ఎముకల గూడు. మిగతా భాగాలన్నీ దీనికే బిగిస్తారు.',en:'The skeleton of the bike. Every other part bolts to it.'},e:[[175,140,95,38]],ph:null},
+    {n:{te:'ఫ్రేమ్, స్వింగ్‌ఆర్మ్',en:'Frame and swingarm'},d:{te:'బైక్ ఎముకల గూడు. మిగతా భాగాలన్నీ దీనికే బిగిస్తారు.',en:'The skeleton of the bike. Every other part bolts to it.'},e:[[235,152,48,30],[140,198,56,24]],ph:null},
     {n:{te:'ఇంజిన్, ఎగ్జాస్ట్',en:'Engine and exhaust'},d:{te:'ఇంజిన్‌ను ఫ్రేమ్‌లో బిగిస్తారు, తర్వాత ఎగ్జాస్ట్ పైప్ అమరుస్తారు.',en:'The engine is bolted into the frame, then the exhaust pipe is fitted.'},e:[[255,190,50,48],[150,212,62,44]],ph:'engine'},
     {n:{te:'వెనుక చక్రం, టైరు',en:'Rear wheel and tyre'},d:{te:'స్వింగ్‌ఆర్మ్ ఆక్సిల్‌కు బిగించి టైట్ చేస్తారు.',en:'Fitted on the swingarm axle and tightened.'},e:[[90,213,64,66]],ph:'tyre'},
     {n:{te:'ముందు ఫోర్క్, చక్రం',en:'Front fork and wheel'},d:{te:'ఫోర్క్ ముందు చక్రాన్ని పట్టుకుని గుంతల షాక్ తగ్గిస్తుంది.',en:'The fork holds the front wheel and absorbs bumps.'},e:[[372,155,62,92],[390,222,72,68]],ph:null},
@@ -1366,5 +1366,7 @@ function updateStrokeLabel(){
 </script>
 <script src="engine3d.js"></script>
 <script src="real3d.js"></script>
+<script src="bike3d-data.js"></script>
+<script src="bike3d.js"></script>
 </body>
 </html>
