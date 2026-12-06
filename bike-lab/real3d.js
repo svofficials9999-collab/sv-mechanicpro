@@ -41,7 +41,7 @@
   var $=function(i){return document.getElementById(i);};
 
   var cv=$('r3cv'), R=null, scene, cam, ctl, grp, parts={}, bolts=[], wrench, T=0, playing=false, spin=true, running=false, rev=0, rpm=0, ready=false, last=0, lastStep=-1;
-  var ratchet=new Audio('audio/ratchet.mp3'); ratchet.loop=true; ratchet.preload='auto';
+  var ratchet=BLClick(); ratchet.loop=true; ratchet.preload='auto';
   function b64(s,C){ var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new C(u.buffer); }
   var MAT={black:{c:0x23262d,m:0.2,r:0.55},alu:{c:0xaab3c0,m:0.85,r:0.38},iron:{c:0x4a4f58,m:0.75,r:0.5},steel:{c:0xc9d1dc,m:0.95,r:0.25}};
   function init(){

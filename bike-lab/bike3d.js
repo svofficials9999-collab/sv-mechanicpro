@@ -54,7 +54,7 @@
   var r3=$('sec-real3d')||sec; r3.parentNode.insertBefore(s,r3.nextSibling);
   var tabs=document.querySelector('.tab').parentNode, tb=document.createElement('button'); tb.className='tab'; tb.setAttribute('data-tab','fullbike'); tb.id='tabbtn-fullbike'; tabs.insertBefore(tb,$('tabbtn-real3d')||$('tabbtn-parts'));
   var stopAt=0, OFS=0.6, byNameG={}; var cv=$('fbcv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
-  var ratchet=new Audio('audio/ratchet.mp3'); ratchet.loop=true; ratchet.preload='auto';
+  var ratchet=BLClick(); ratchet.loop=true; ratchet.preload='auto';
   function b64(x,C){ var b=atob(x), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new C(u.buffer); }
   function ease(x){ x=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-x,3); }
   function init(){
