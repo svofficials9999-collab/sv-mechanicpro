@@ -140,9 +140,9 @@ h2.sec{font-size:18px;margin:4px 0 10px}
 .vbtn.on{background:var(--acc2);color:#0b1220}
 .locmap{position:relative;margin:0 -14px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0e1730;overflow:hidden}
 .locmap .bikeimg{display:block;width:100%;height:auto}
-.locdot{position:absolute;width:15px;height:15px;border-radius:50%;background:#ef4444;transform:translate(-50%,-50%);animation:dotpulse 1.2s ease-in-out infinite;z-index:2}
+.locdot{position:absolute;width:20px;height:20px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-shadow:0 0 0 2px #ef4444,0 2px 8px rgba(0,0,0,.6);transform:translate(-50%,-50%);animation:dotpulse 1.2s ease-in-out infinite;z-index:2}
 @keyframes dotpulse{0%,100%{box-shadow:0 0 0 3px rgba(239,68,68,.45)}50%{box-shadow:0 0 0 10px rgba(239,68,68,.05)}}
-.loclab{position:absolute;z-index:3;background:rgba(10,16,32,.92);border:2px solid var(--acc);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap;transform:translate(-50%,-150%)}
+.loclab{position:absolute;z-index:3;background:rgba(10,16,32,.92);border:2px solid var(--acc);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:900;color:#fff;letter-spacing:.2px;text-shadow:0 1px 2px #000;white-space:nowrap;transform:translate(-50%,-150%)}
 .partimg{display:block;width:100%;border-radius:10px;margin-bottom:10px;max-height:220px;object-fit:cover;border:1px solid var(--line)}
 .fsanim{object-fit:contain;max-height:300px;background:#fff}
 @keyframes warnblink{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 16px 3px rgba(250,204,21,.5)}}
@@ -173,6 +173,14 @@ footer .f1{margin-bottom:6px}
 .cutbox{position:relative;background:#fff;border-radius:14px;border:1px solid var(--line);padding:46px 0 10px;overflow:hidden}
 .cutbox canvas{display:block;margin:0 auto;width:min(86%,300px);height:auto}
 .cutbar{position:absolute;left:8px;top:8px;right:8px;display:flex;align-items:center;gap:8px;background:rgba(10,16,32,.92);color:#fff;border-radius:999px;padding:5px 12px;z-index:2}
+.vecbox{background:linear-gradient(#0e1730,#0a1124);padding:50px 0 8px}.vecbox canvas{width:min(100%,400px)}
+.asmmode{display:flex;gap:8px;margin:6px 0 10px}.asmm{flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:#17233f;color:#fff;font-weight:800;font-size:14px}.asmm.on{background:var(--acc);color:#fff}.asmm:disabled{opacity:.45}
+.asmwrap canvas{display:block;width:100%;height:auto}
+.asmstep{display:flex;align-items:center;gap:10px;margin:10px 0 6px}.asmnum{background:var(--acc);color:#fff;font-weight:900;border-radius:999px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0 8px}.asmname{font-size:17px;font-weight:900}
+.asmctl{display:flex;gap:10px}.asmctl .pbtn{flex:1;min-height:46px;font-size:20px}
+.asmdots{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.asmdots i{width:14px;height:14px;border-radius:50%;background:#2a3858;display:block}.asmdots i.on{background:var(--acc)}.asmdots i.done{background:#22c55e}
+.asmphoto{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;text-align:center}.asmphoto img,.asmphoto canvas{display:block;width:100%;height:auto;max-height:260px;object-fit:contain}.asmphoto .hint{background:#0e1730;color:#cbd5e1;padding:8px;margin:0}
+.shortbtn{display:block;width:100%;margin:8px 0 0;padding:13px;border:1px solid var(--acc);border-radius:12px;background:#2b1a07;color:#fff;font-weight:900;font-size:15px}
 </style>
 </head>
 <body>
@@ -191,6 +199,7 @@ footer .f1{margin-bottom:6px}
   <nav class="tabs">
     <button class="tab on" data-tab="live" id="tabbtn-live">లైవ్ బైక్</button>
     <button class="tab" data-tab="engine" id="tabbtn-engine">3D ఇంజిన్</button>
+    <button class="tab" data-tab="asm" id="tabbtn-asm">తయారీ</button>
     <button class="tab" data-tab="parts" id="tabbtn-parts">భాగాలు</button>
     <button class="tab" data-tab="problems" id="tabbtn-problems">సమస్య → పరిష్కారం</button>
   </nav>
@@ -199,6 +208,7 @@ footer .f1{margin-bottom:6px}
     <h2 class="sec" id="live-title"></h2>
     <div class="livewrap"><div class="livescroll" id="livescroll"><canvas id="livecv"></canvas></div></div>
     <button class="zoombtn" id="zoom-btn"></button>
+    <button class="shortbtn" id="asm-short"></button>
     <button class="brakebtn" id="brake-btn"></button>
     <div class="livelegend" id="live-legend"></div>
     <div class="enginbox"><div class="tag" id="inset-tag"></div><img src="img/fourstroke.gif" alt="engine"></div>
@@ -207,11 +217,14 @@ footer .f1{margin-bottom:6px}
 
   <section id="sec-engine">
     <h2 class="sec" id="cut-title"></h2>
-    <div class="cutbox">
+    <div class="cutbox vecbox">
       <div class="cutbar"><span class="strokepill st0" id="cut-pill">1</span><span class="strokename" id="cut-name"></span></div>
-      <canvas id="cutcv" width="308" height="668"></canvas>
+      <canvas id="vecv"></canvas>
     </div>
     <div class="caption" id="cut-desc"></div>
+    <div class="caption" id="vec-note"></div>
+    <h2 class="sec" id="real-title"></h2>
+    <div class="cutbox"><canvas id="cutcv" width="308" height="668"></canvas></div>
     <div class="caption" id="cut-note"></div>
     <h2 class="sec" id="sim-title"></h2>
     <div class="viewbox">
@@ -228,6 +241,18 @@ footer .f1{margin-bottom:6px}
     <div class="hint" id="orbit-hint"></div>
     <div class="caption" id="engine-caption"></div>
     <div class="sgrid" id="stroke-cards"></div>
+  </section>
+
+  <section id="sec-asm">
+    <h2 class="sec" id="asm-title"></h2>
+    <div class="asmmode"><button class="asmm on" id="asm-bike"></button><button class="asmm" id="asm-car"></button></div>
+    <div class="livewrap asmwrap"><canvas id="asmcv"></canvas></div>
+    <div class="asmstep"><span class="asmnum" id="asm-num"></span><span class="asmname" id="asm-name"></span></div>
+    <div class="asmctl"><button class="pbtn" id="asm-prev">‹</button><button class="pbtn" id="asm-play"></button><button class="pbtn" id="asm-next">›</button></div>
+    <div class="asmdots" id="asm-dots"></div>
+    <div class="caption" id="asm-text"></div>
+    <div class="asmphoto"><img id="asm-photo" alt=""><canvas id="asm-crop" width="320" height="200"></canvas><div class="hint" id="asm-cap"></div></div>
+    <div class="caption" id="asm-note"></div>
   </section>
 
   <section id="sec-parts">
@@ -581,7 +606,7 @@ var PIMG={p0:'engine',p1:'carb',p2:'ecu',p4:'plug',p6:'chain',p7:'brake',p8:'bat
 var LOCCAP={te:'నిజమైన బైక్ చిత్రం — ఎరుపు గుర్తు ఈ భాగం ఎక్కడ ఉందో చూపిస్తుంది.', en:'Real bike image — the red marker shows where this part sits.'};
 function buildLoc(key,label){
   var w=el('div','locmap');
-  var im=el('img','bikeimg'); im.src='img/bike.webp'; im.alt='bike'; w.appendChild(im);
+  var im=el('img','bikeimg'); im.src='img/bike-hd.webp'; im.alt='bike'; w.appendChild(im);
   var dots=(LOC[key]||LOC.p0).d;
   for(var z=0;z<dots.length;z++){
     var dt=el('span','locdot'); dt.style.left=dots[z][0]+'%'; dt.style.top=dots[z][1]+'%';
@@ -694,7 +719,7 @@ document.querySelectorAll('.tab').forEach(function(b){
     document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
     b.classList.add('on');
     var tab = b.getAttribute('data-tab');
-    ['live','engine','parts','problems'].forEach(function(k){
+    ['live','engine','asm','parts','problems'].forEach(function(k){
       $('sec-'+k).classList.toggle('on', k === tab);
     });
     if(tab === 'engine' && window.__gl3dResize){ window.__gl3dResize(); setTimeout(window.__gl3dResize, 60); }
@@ -710,7 +735,7 @@ $('lang-btn').addEventListener('click', function(){
 renderStatic(); renderParts(); renderProblems();
 (function(){
   var h = (location.hash || '').replace('#','');
-  if(['live','engine','parts','problems'].indexOf(h) >= 0){
+  if(['live','engine','asm','parts','problems'].indexOf(h) >= 0){
     document.querySelector('.tab[data-tab="' + h + '"]').click();
   }
 })();
@@ -873,28 +898,28 @@ function updateStrokeLabel(){
 (function(){
   var cv=$('livecv'); if(!cv) return;
   var ctx=cv.getContext('2d'), IW=472, IH=300;
-  var img=new Image(); img.src='img/bike.webp';
+  var img=new Image(); img.src='img/bike-hd.webp';
   var REAR={cx:90,cy:213,rx:50,ry:50}, FRONT={cx:390,cy:220,rx:52,ry:46};
   var RPOLY=[[88,160],[106,160],[124,168],[142,190],[168,212],[204,232],[218,250],[206,264],[172,248],[150,234],[138,224],[120,218],[104,222],[94,204],[86,184]];
   var FPOLY=[[326,160],[376,160],[390,185],[399,205],[399,232],[384,232],[375,224],[352,224],[352,200],[335,196],[326,190]];
   var RSP={x:90,y:214,r:19}, FSP={x:227,y:216,r:12};
   var ROT_R={x:89,y:215,r:23}, ROT_F={x:390,y:221,r:30,ry:27};
-  REAR.pl=RPOLY; FRONT.pl=FPOLY; var wR=null,wF=null,ang=0,spd=1.6,braking=false,dash=0,lastT=0,zoom=1,road=0,puffs=[],puffT=0;
-  function mk(c){ var d=c.rx*2, oc=document.createElement('canvas'); oc.width=d; oc.height=d;
-    var g=oc.getContext('2d'); g.beginPath(); g.arc(c.rx,c.rx,c.rx,0,6.2832); g.clip();
-    g.drawImage(img,c.cx-c.rx,c.cy-c.ry,2*c.rx,2*c.ry,0,0,d,d);
-    var sy=d/(2*c.ry); var tmp=document.createElement('canvas'); tmp.width=d; tmp.height=d; tmp.getContext('2d').drawImage(oc,0,0);
+  REAR.pl=RPOLY; FRONT.pl=FPOLY; var K=3; var wR=null,wF=null,ang=0,spd=1.6,braking=false,dash=0,lastT=0,zoom=1,road=0,puffs=[],puffT=0;
+  function mk(c){ var d=c.rx*2*K, oc=document.createElement('canvas'); oc.width=d; oc.height=d;
+    var g=oc.getContext('2d'); g.beginPath(); g.arc(d/2,d/2,d/2,0,6.2832); g.clip();
+    g.drawImage(img,(c.cx-c.rx)*K,(c.cy-c.ry)*K,2*c.rx*K,2*c.ry*K,0,0,d,d);
+    var sy=c.rx/c.ry; var tmp=document.createElement('canvas'); tmp.width=d; tmp.height=d; tmp.getContext('2d').drawImage(oc,0,0);
     g.save(); g.beginPath();
-    for(var i=0;i<c.pl.length;i++){ var X=c.pl[i][0]-(c.cx-c.rx), Y=(c.pl[i][1]-(c.cy-c.ry))*sy; if(i)g.lineTo(X,Y); else g.moveTo(X,Y); }
-    g.closePath(); g.clip(); g.translate(c.rx,c.rx); g.rotate(Math.PI); g.translate(-c.rx,-c.rx); g.drawImage(tmp,0,0); g.restore(); return oc; }
+    for(var i=0;i<c.pl.length;i++){ var X=(c.pl[i][0]-(c.cx-c.rx))*K, Y=(c.pl[i][1]-(c.cy-c.ry))*K*sy; if(i)g.lineTo(X,Y); else g.moveTo(X,Y); }
+    g.closePath(); g.clip(); g.translate(d/2,d/2); g.rotate(Math.PI); g.translate(-d/2,-d/2); g.drawImage(tmp,0,0); g.restore(); return oc; }
   function poly(p){ ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]); for(var i=1;i<p.length;i++) ctx.lineTo(p[i][0],p[i][1]); ctx.closePath(); }
   function wheel(w,c,pl){
-    ctx.save(); ctx.translate(c.cx,c.cy); ctx.scale(1,c.ry/c.rx); ctx.rotate(ang); ctx.drawImage(w,-c.rx,-c.rx); ctx.restore();
-    ctx.save(); poly(pl); ctx.clip(); ctx.drawImage(img,0,0); ctx.restore();
+    ctx.save(); ctx.translate(c.cx,c.cy); ctx.scale(1,c.ry/c.rx); ctx.rotate(ang); ctx.drawImage(w,-c.rx,-c.rx,2*c.rx,2*c.rx); ctx.restore();
+    ctx.save(); poly(pl); ctx.clip(); ctx.drawImage(img,0,0,IW,IH); ctx.restore();
   }
   function size(){
     var sc=$('livescroll'); var w=sc.clientWidth||360; var cw=w*zoom;
-    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var dpr=Math.min(window.devicePixelRatio||1,3);
     cv.width=cw*dpr; cv.height=cw*IH/IW*dpr; cv.style.width=cw+'px'; cv.style.height=(cw*IH/IW)+'px';
   }
   function sprocket(c,a,teeth){
@@ -943,7 +968,7 @@ function updateStrokeLabel(){
     ctx.setTransform(s,0,0,s,0,0);
     roadFX();
     ctx.translate(0,bob);
-    ctx.drawImage(img,0,0);
+    ctx.drawImage(img,0,0,IW,IH);
     if(wR&&wF){
       wheel(wR,REAR,RPOLY); wheel(wF,FRONT,FPOLY);
       sprocket(RSP,ang*1.1,18); sprocket(FSP,ang*3,9);
@@ -972,35 +997,218 @@ function updateStrokeLabel(){
 })();
 </script>
 <script>
-/* ---------- Real engine cutaway player (frames of the app's own cutaway animation) ---------- */
+/* ---------- Engine tab: crisp vector engine (drawn in code) + real cutaway frames ---------- */
 (function(){
-  var cv=$('cutcv'); if(!cv) return; var ctx=cv.getContext('2d');
-  var FW=308, FH=668, COLS=8, N=48, f=0, last=0;
+  var cv=$('cutcv'), vc=$('vecv'); if(!cv||!vc) return; var ctx=cv.getContext('2d'), vx=vc.getContext('2d');
+  var FW=308, FH=668, COLS=8, N=48, phi=0, last=0, W=360, H=434;
   var sheet=new Image(); sheet.src='img/cutaway-sheet.webp';
-  var TX={te:{title:'నిజమైన ఇంజిన్ కట్‌అవే యానిమేషన్',sim:'సరళమైన 3D నమూనా (రెండవ వీక్షణ)',note:'ఇది నిజమైన ఇంజిన్ కట్‌అవే చిత్రాల (రంగుల సాంకేతిక కట్‌అవే) యానిమేషన్ — ఫోటో కాదు. ఒక సిలిండర్ 4-స్ట్రోక్ ఇంజిన్ చూపిస్తుంది; మీ బైక్ ఇంజిన్‌లో భాగాల అమరిక మోడల్ బట్టి మారుతుంది. పైన ఉన్న ప్లే/పాజ్ మరియు వేగం స్లైడర్ దీన్ని నియంత్రిస్తాయి.'},
-          en:{title:'Real engine cutaway animation',sim:'Simple 3D model (secondary view)',note:'This is an animated technical cutaway of a real 4-stroke engine (colour-coded cutaway frames), not a photo. It shows a single-cylinder engine; the layout in your bike varies by model. The play/pause button and speed slider below also control it.'}};
-  function labels(){
-    var L=TX[LANG]; $('cut-title').textContent=L.title; $('sim-title').textContent=L.sim; $('cut-note').textContent=L.note;
-  }
+  var TX={te:{title:'ఇంజిన్ ఎలా పని చేస్తుంది (స్పష్టమైన వెక్టర్ చిత్రం)',real:'నిజమైన ఇంజిన్ కట్‌అవే ఫ్రేమ్‌లు',sim:'సరళమైన 3D నమూనా (రెండవ వీక్షణ)',
+      vnote:'ఇది నేను కోడ్‌తో గీసిన స్పష్టమైన స్కీమాటిక్ చిత్రం (ఫోటో కాదు) — ఒక సిలిండర్ 4-స్ట్రోక్ ఇంజిన్. ఎంత జూమ్ చేసినా స్పష్టంగా ఉంటుంది. కింద ఉన్న ప్లే/పాజ్, వేగం స్లైడర్ దీన్ని నియంత్రిస్తాయి.',
+      note:'ఇవి యాప్‌లోని అసలు ఇంజిన్ కట్‌అవే యానిమేషన్ ఫ్రేమ్‌లు (రంగుల సాంకేతిక చిత్రం, ఫోటో కాదు). మూల చిత్రం తక్కువ రిజల్యూషన్ కాబట్టి కొంచెం మెత్తగా కనిపిస్తుంది.',
+      L:['ప్రవేశ కవాటం','ఉద్గార కవాటం','స్పార్క్ ప్లగ్','క్యామ్ షాఫ్ట్','పిస్టన్','కనెక్టింగ్ రాడ్','క్రాంక్ షాఫ్ట్','ఆయిల్ సంప్','సిలిండర్']},
+    en:{title:'How the engine works (crisp vector drawing)',real:'Real engine cutaway frames',sim:'Simple 3D model (secondary view)',
+      vnote:'This is a crisp schematic I drew in code (not a photo) of a single-cylinder 4-stroke engine. It stays sharp at any zoom. The play/pause button and speed slider below control it.',
+      note:'These are the frames of the app\u2019s own real engine cutaway animation (a colour-coded technical illustration, not a photo). The source image is low resolution, so it looks a little soft.',
+      L:['Intake valve','Exhaust valve','Spark plug','Camshaft','Piston','Connecting rod','Crankshaft','Oil sump','Cylinder']}};
+  function labels(){ var L=TX[LANG]; $('cut-title').textContent=L.title; $('real-title').textContent=L.real; $('sim-title').textContent=L.sim; $('vec-note').textContent=L.vnote; $('cut-note').textContent=L.note; }
   function stroke(){
-    var k=Math.min(3,Math.floor(f/12)); var s=T[LANG].strokes[k];
+    var k=Math.min(3,Math.floor(phi/180)); var s=T[LANG].strokes[k];
     $('cut-pill').textContent=String(k+1); $('cut-pill').className='strokepill st'+k;
     $('cut-name').textContent=s.n; $('cut-desc').textContent=s.d;
   }
-  function draw(){
-    var i=Math.floor(f)%N; ctx.clearRect(0,0,FW,FH);
-    ctx.drawImage(sheet,(i%COLS)*FW,Math.floor(i/COLS)*FH,FW,FH,0,0,FW,FH);
+  function drawReal(){ var i=Math.floor(phi/15)%N; ctx.clearRect(0,0,FW,FH); ctx.drawImage(sheet,(i%COLS)*FW,Math.floor(i/COLS)*FH,FW,FH,0,0,FW,FH); }
+  function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function drawVec(){
+    var cssW=vc.clientWidth; if(!cssW) return;
+    var dpr=Math.min(window.devicePixelRatio||1,3), pw=Math.round(cssW*dpr), ph=Math.round(cssW*H/W*dpr);
+    if(vc.width!==pw||vc.height!==ph){ vc.width=pw; vc.height=ph; vc.style.height=(cssW*H/W)+'px'; }
+    var g=vx; g.setTransform(pw/W,0,0,pw/W,0,0); g.clearRect(0,0,W,H);
+    var cx=180, R=34, Lr=110, cy=284;
+    var th=(phi%360)*Math.PI/180, k=Math.min(3,Math.floor(phi/180));
+    var pinY=cy-(R*Math.cos(th)+Math.sqrt(Lr*Lr-Math.pow(R*Math.sin(th),2)));
+    var pTop=pinY-22, cpx=cx+R*Math.sin(th), cpy=cy-R*Math.cos(th);
+    var liftI=(phi<180)?Math.sin(Math.PI*phi/180):0, liftE=(phi>=540)?Math.sin(Math.PI*(phi-540)/180):0;
+    g.lineJoin='round'; g.lineCap='round'; g.save(); g.translate(0,24);
+    // block (cutaway)
+    g.fillStyle='#b9c0cc'; g.strokeStyle='#2b3345'; g.lineWidth=2;
+    rr(g,112,106,136,140,6); g.fill(); g.stroke();            // cylinder block
+    rr(g,92,238,176,118,22); g.fill(); g.stroke();            // crankcase
+    g.fillStyle='#aab2c0'; rr(g,118,30,124,82,8); g.fill(); g.stroke(); // head
+    for(var i=0;i<7;i++){ g.beginPath(); g.moveTo(120+i*20,106); g.lineTo(120+i*20,118); g.strokeStyle='#8a93a3'; g.lineWidth=1.5; g.stroke(); }
+    g.strokeStyle='#2b3345'; g.lineWidth=2;
+    // intake and exhaust ports
+    g.fillStyle='#e8ecf3'; rr(g,56,62,86,22,8); g.fill(); g.stroke(); rr(g,218,62,86,22,8); g.fill(); g.stroke();
+    // bore, chamber, crank cavity
+    g.fillStyle='#ffffff'; g.fillRect(132,110,96,130); rr(g,102,244,156,100,18); g.fill(); g.stroke();
+    g.strokeStyle='#2b3345'; g.beginPath(); g.moveTo(132,110); g.lineTo(132,240); g.moveTo(228,110); g.lineTo(228,240); g.stroke();
+    // oil sump
+    g.fillStyle='#e8c97a'; rr(g,102,338,156,34,10); g.fill(); g.strokeStyle='#2b3345'; g.stroke();
+    g.strokeStyle='#6b7488'; g.lineWidth=1.6; for(var f=0;f<9;f++){ g.beginPath(); g.moveTo(112+f*17,372); g.lineTo(112+f*17,382); g.stroke(); }
+    // gas in chamber
+    var gy=118, gh=Math.max(0,pTop-gy);
+    var grad=g.createLinearGradient(0,gy,0,pTop); var a0,c0,c1;
+    if(k===0){ c0='rgba(90,160,255,.55)'; c1='rgba(90,160,255,.25)'; }
+    else if(k===1){ var q=(phi-180)/180; c0='rgba(30,70,200,'+(0.45+0.4*q)+')'; c1='rgba(60,100,230,'+(0.3+0.4*q)+')'; }
+    else if(k===2){ var q2=(phi-360)/180; c0='rgba(255,'+Math.round(210-130*q2)+',40,'+(0.9-0.4*q2)+')'; c1='rgba(255,120,30,'+(0.7-0.3*q2)+')'; }
+    else { c0='rgba(120,125,135,.55)'; c1='rgba(150,155,165,.35)'; }
+    grad.addColorStop(0,c0); grad.addColorStop(1,c1); g.fillStyle=grad; g.fillRect(133,gy,94,gh);
+    // spark
+    if(phi>=356&&phi<378){ var s=1-Math.abs(phi-366)/12; if(s>0){ g.fillStyle='rgba(255,250,200,'+Math.min(1,s)+')'; g.beginPath(); g.arc(cx,118,12*s+4,0,6.2832); g.fill(); g.strokeStyle='rgba(255,230,80,'+s+')'; g.lineWidth=2.5; for(var r=0;r<8;r++){ var an=r*Math.PI/4; g.beginPath(); g.moveTo(cx+Math.cos(an)*8,118+Math.sin(an)*8); g.lineTo(cx+Math.cos(an)*(16+10*s),118+Math.sin(an)*(16+10*s)); g.stroke(); } } }
+    // flow arrows
+    function arrow(x,y,dx,col){ g.fillStyle=col; g.beginPath(); g.moveTo(x,y-5); g.lineTo(x+dx*11,y); g.lineTo(x,y+5); g.closePath(); g.fill(); }
+    if(k===0){ var o=((phi/12)%1)*22; for(var a1=0;a1<3;a1++){ arrow(66+((o+a1*22)%66),73,1,'rgba(40,110,255,.9)'); } }
+    if(k===3){ var o2=((phi/12)%1)*22; for(var a2=0;a2<3;a2++){ arrow(228+((o2+a2*22)%66),73,1,'rgba(90,95,105,.95)'); } }
+    // spark plug
+    g.fillStyle='#e9eef6'; rr(g,cx-6,10,12,34,3); g.fill(); g.strokeStyle='#2b3345'; g.lineWidth=1.6; g.stroke();
+    g.fillStyle='#6b7488'; g.fillRect(cx-8,42,16,12); g.fillStyle='#2b3345'; g.fillRect(cx-1.5,54,3,56);
+    // valves
+    function valve(x,lift){ var vy=110+lift*9;
+      g.strokeStyle='#2b3345'; g.lineWidth=2; g.fillStyle='#d9de6a';
+      g.fillRect(x-1.8,36,3.6,vy-36); g.strokeRect(x-1.8,36,3.6,vy-36);
+      g.fillStyle='#8da0b8'; g.beginPath(); g.moveTo(x-13,vy); g.lineTo(x+13,vy); g.lineTo(x+4,vy+6); g.lineTo(x-4,vy+6); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle='#4a5468'; g.lineWidth=1.8; for(var z=0;z<5;z++){ var yy=50+z*7-lift*2; g.beginPath(); g.moveTo(x-7,yy); g.lineTo(x+7,yy+3); g.stroke(); }
+    }
+    valve(cx-28,liftI); valve(cx+28,liftE);
+    // camshafts
+    function cam(x,phase){ var ang=(phi-phase)*Math.PI/360; g.save(); g.translate(x,26); g.rotate(ang+Math.PI/2);
+      g.fillStyle='#6b7488'; g.beginPath(); g.arc(0,0,8,0,6.2832); g.fill(); g.fillStyle='#4a5468'; g.beginPath(); g.ellipse(7,0,10,6,0,0,6.2832); g.fill(); g.strokeStyle='#2b3345'; g.lineWidth=1.5; g.stroke(); g.restore(); }
+    cam(cx-28,90); cam(cx+28,630);
+    // crank web + counterweight
+    g.save(); g.translate(cx,cy); g.rotate(th);
+    g.fillStyle='#8f98a8'; g.strokeStyle='#2b3345'; g.lineWidth=2; g.beginPath(); g.arc(0,0,44,Math.PI*0.05,Math.PI*0.95); g.lineTo(0,0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle='#707a8c'; g.beginPath(); g.arc(0,0,12,0,6.2832); g.fill(); g.stroke(); g.restore();
+    // connecting rod
+    var dx=cpx-cx, dy=cpy-pinY, len=Math.sqrt(dx*dx+dy*dy), nx=-dy/len, ny=dx/len;
+    g.fillStyle='#c4d65a'; g.strokeStyle='#2b3345'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(cx+nx*7,pinY+ny*7); g.lineTo(cpx+nx*10,cpy+ny*10); g.lineTo(cpx-nx*10,cpy-ny*10); g.lineTo(cx-nx*7,pinY-ny*7); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle='#d9e57a'; g.beginPath(); g.arc(cpx,cpy,13,0,6.2832); g.fill(); g.stroke();
+    g.fillStyle='#7a8496'; g.beginPath(); g.arc(cpx,cpy,5,0,6.2832); g.fill();
+    // piston
+    g.fillStyle='#e6eaf1'; rr(g,134,pTop,92,42,5); g.fill(); g.stroke();
+    g.strokeStyle='#6b7488'; g.lineWidth=1.8; for(var rg=0;rg<3;rg++){ g.beginPath(); g.moveTo(135,pTop+7+rg*6); g.lineTo(225,pTop+7+rg*6); g.stroke(); }
+    g.fillStyle='#9aa4b6'; g.strokeStyle='#2b3345'; g.lineWidth=2; g.beginPath(); g.arc(cx,pinY,8,0,6.2832); g.fill(); g.stroke();
+    // main journal
+    g.fillStyle='#4a5468'; g.beginPath(); g.arc(cx,cy,5,0,6.2832); g.fill();
+    g.restore();
+    var L=TX[LANG].L; g.font='800 13px "Noto Sans Telugu","Noto Sans",system-ui,sans-serif'; g.textBaseline='middle';
+    function lab(txt,px,py,ty,side){ var w=g.measureText(txt).width; var tx=(side==='l')?6:354; var sx=(side==='l')?tx+w+6:tx-w-6;
+      g.strokeStyle='#ffb84d'; g.lineWidth=1.8; g.beginPath(); g.moveTo(sx,ty); g.lineTo(px,py); g.stroke();
+      g.fillStyle='#ffb84d'; g.beginPath(); g.arc(px,py,3.4,0,6.2832); g.fill();
+      g.fillStyle='#fff'; g.textAlign=(side==='l')?'left':'right'; g.fillText(txt,tx,ty); }
+    var Y=24;
+    lab(L[0],cx-28,70+Y,18,'l'); lab(L[3],cx+28,24+Y,18,'r'); lab(L[1],cx+28,72+Y,70,'r');
+    g.textAlign='center'; g.fillStyle='#fff'; g.fillText(L[2],cx,10); g.strokeStyle='#ffb84d'; g.lineWidth=1.8; g.beginPath(); g.moveTo(cx,19); g.lineTo(cx,10+24+8); g.stroke();
+    lab(L[8],122,205+Y,150,'l');
+    lab(L[4],140,pTop+20+Y,250,'l');
+    lab(L[5],(cx+cpx)/2,(pinY+cpy)/2+Y,250,'r');
+    lab(L[6],cx-30,cy+Y,330,'l');
+    lab(L[7],140,358+Y,420,'l');
+    g.textAlign='left';
   }
   function tick(t){
     var dt=Math.min((t-last)/1000||0,0.1); last=t;
     var run=(typeof playing==='undefined')?true:playing; var sp=(typeof speedF==='undefined')?1:speedF;
-    if(run && $('sec-engine').classList.contains('on')){ f=(f+dt*6.67*sp)%N; }
-    draw(); stroke(); requestAnimationFrame(tick);
+    if(run && $('sec-engine').classList.contains('on')){ phi=(phi+dt*100*sp)%720; }
+    if($('sec-engine').classList.contains('on')){ drawVec(); drawReal(); stroke(); }
+    requestAnimationFrame(tick);
   }
   sheet.onload=function(){ labels(); requestAnimationFrame(function(t){last=t;requestAnimationFrame(tick);}); };
   $('lang-btn').addEventListener('click',function(){ setTimeout(function(){labels();stroke();},0); });
   labels();
-  window.Cutaway={ at:function(i){f=i;draw();stroke();} };
+  window.Cutaway={ at:function(p){phi=p%720;drawVec();drawReal();stroke();} };
+})();
+</script>
+<script>
+/* ---------- Assemble: how a bike (then a car) is built, step by step, on the real photos ---------- */
+(function(){
+  var cv=$('asmcv'); if(!cv) return; var ctx=cv.getContext('2d');
+  var DATA={
+   bike:{img:'img/bike-hd.webp',W:472,H:300,steps:[
+    {n:{te:'ఫ్రేమ్, స్వింగ్‌ఆర్మ్',en:'Frame and swingarm'},d:{te:'బైక్ ఎముకల గూడు. మిగతా భాగాలన్నీ దీనికే బిగిస్తారు.',en:'The skeleton of the bike. Every other part bolts to it.'},e:[[175,140,95,38]],ph:null},
+    {n:{te:'ఇంజిన్, ఎగ్జాస్ట్',en:'Engine and exhaust'},d:{te:'ఇంజిన్‌ను ఫ్రేమ్‌లో బిగిస్తారు, తర్వాత ఎగ్జాస్ట్ పైప్ అమరుస్తారు.',en:'The engine is bolted into the frame, then the exhaust pipe is fitted.'},e:[[255,190,50,48],[150,212,62,44]],ph:'engine'},
+    {n:{te:'వెనుక చక్రం, టైరు',en:'Rear wheel and tyre'},d:{te:'స్వింగ్‌ఆర్మ్ ఆక్సిల్‌కు బిగించి టైట్ చేస్తారు.',en:'Fitted on the swingarm axle and tightened.'},e:[[90,213,64,66]],ph:'tyre'},
+    {n:{te:'ముందు ఫోర్క్, చక్రం',en:'Front fork and wheel'},d:{te:'ఫోర్క్ ముందు చక్రాన్ని పట్టుకుని గుంతల షాక్ తగ్గిస్తుంది.',en:'The fork holds the front wheel and absorbs bumps.'},e:[[390,220,68,70],[362,150,30,62]],ph:'fork'},
+    {n:{te:'చైన్, స్ప్రాకెట్లు',en:'Chain and sprockets'},d:{te:'ఇంజిన్ శక్తిని చైన్ వెనుక చక్రానికి చేరుస్తుంది.',en:'The chain carries engine power to the rear wheel.'},e:[[160,218,80,24]],ph:'chain'},
+    {n:{te:'బ్రేకులు',en:'Brakes'},d:{te:'రెండు చక్రాలకు డిస్క్, కాలిపర్, ప్యాడ్లు.',en:'Disc, caliper and pads on both wheels.'},e:[[390,221,36,34],[89,215,30,30]],ph:'brake'},
+    {n:{te:'పెట్రోల్ ట్యాంక్, సీటు',en:'Fuel tank and seat'},d:{te:'ట్యాంక్ ఫ్రేమ్ పైన, దాని వెనుక సీటు.',en:'The tank goes on top of the frame, the seat behind it.'},e:[[290,105,80,40],[160,120,62,24]],ph:null},
+    {n:{te:'లైట్లు, బ్యాటరీ',en:'Lights and battery'},d:{te:'వైరింగ్, హెడ్‌లైట్, టెయిల్ లైట్, బ్యాటరీ.',en:'Wiring, headlight, tail light and battery.'},e:[[425,100,34,34],[38,138,26,30],[215,175,30,24]],ph:'battery'},
+    {n:{te:'బైక్ పూర్తి',en:'Bike complete'},d:{te:'మొదటి రైడ్ ముందు టైరు ప్రెషర్, చైన్ స్లాక్, బ్రేక్ పరీక్ష చేయాలి.',en:'Before the first ride: check tyre pressure, chain slack and brakes.'},e:null,ph:null}]},
+   car:{img:'img/car-hd.webp',W:480,H:220,steps:[
+    {n:{te:'చాసిస్, బాడీ షెల్',en:'Chassis and body shell'},d:{te:'బాడీ, ఫ్లోర్ కలిసి కారు పునాది.',en:'The body and floor form the base of the car.'},e:[[240,105,225,62]],ph:null},
+    {n:{te:'ఇంజిన్ బే',en:'Engine bay'},d:{te:'ఇంజిన్, గేర్‌బాక్స్ ముందు హుడ్ కింద ఉంటాయి.',en:'The engine and gearbox sit at the front under the hood.'},e:[[70,100,72,46]],ph:'engine'},
+    {n:{te:'చక్రాలు, టైర్లు',en:'Wheels and tyres'},d:{te:'నాలుగు చక్రాలకు టైర్లు, నట్లు బిగిస్తారు.',en:'Tyres are mounted on the wheels and the wheel nuts tightened.'},e:[[102,167,42,42],[405,167,42,42]],ph:'tyre'},
+    {n:{te:'బ్రేకులు, సస్పెన్షన్',en:'Brakes and suspension'},d:{te:'చక్రాల వెనుక బ్రేక్ డిస్క్, సస్పెన్షన్.',en:'Brake discs and suspension sit behind the wheels.'},e:[[102,167,26,26],[405,167,26,26]],ph:'brake'},
+    {n:{te:'తలుపులు, అద్దాలు',en:'Doors and glass'},d:{te:'తలుపులు, కిటికీ అద్దాలు బిగిస్తారు.',en:'The doors and window glass are fitted.'},e:[[255,75,112,42]],ph:null},
+    {n:{te:'లైట్లు, బ్యాటరీ',en:'Lights, battery and wiring'},d:{te:'హెడ్‌లైట్లు, టెయిల్ లైట్లు, వైరింగ్, బ్యాటరీ.',en:'Headlights, tail lights, wiring and battery.'},e:[[45,100,32,24],[448,85,28,26]],ph:'battery'},
+    {n:{te:'కారు పూర్తి',en:'Car complete'},d:{te:'చివరి పరీక్షలు: ద్రవాలు, టైరు ప్రెషర్, బ్రేకులు, లైట్లు.',en:'Final checks: fluids, tyre pressure, brakes, lights.'},e:null,ph:null}]}
+  };
+  var AT={te:{title:'బైక్ ఎలా తయారవుతుంది — దశలవారీ',bike:'🏍 బైక్',car:'🚗 కారు',carLock:'🚗 కారు (ముందు బైక్ పూర్తి చేయండి)',play:'▶ ఆటో',pause:'⏸',short:'🔧 బైక్ ఎలా తయారవుతుందో చూడండి',
+      real:'యాప్‌లోని నిజమైన ఫోటో',crop:'బైక్/కారు ఫోటో నుండి కత్తిరించిన భాగం — ఈ భాగానికి వేరే నిజమైన ఫోటో లేదు',
+      note:'ఇది నేర్చుకోవడానికి క్రమం మాత్రమే: ఒకే నిజమైన ఫోటోలో భాగాలు ఒక్కొక్కటిగా కనిపిస్తాయి. నిజమైన ఫ్యాక్టరీలు, మోడళ్లలో క్రమం కొంచెం మారుతుంది. కారు కోసం ప్రత్యేక కారు-భాగాల ఫోటోలు యాప్‌లో లేవు; ఇంజిన్, టైరు, బ్రేక్, బ్యాటరీ ఫోటోలు సాధారణ ఉదాహరణలు.'},
+    en:{title:'How a bike is built — step by step',bike:'🏍 Bike',car:'🚗 Car',carLock:'🚗 Car (finish the bike first)',play:'▶ Auto',pause:'⏸',short:'🔧 See how a bike is built',
+      real:'Real photo from the app',crop:'Crop from the bike/car photo — no separate real photo exists for this part',
+      note:'This is a learning order only: the parts appear one by one on a single real photo. Real factories and models differ a little. The app has no car-specific part photos; the engine, tyre, brake and battery photos are general examples.'}};
+  var imgs={}, parts={}, mode='bike', cur=0, t0=0, auto=null, bikeDone=false, tcv=document.createElement('canvas'), mcv=document.createElement('canvas');
+  Object.keys(DATA).forEach(function(k){ var i=new Image(); i.src=DATA[k].img; imgs[k]=i; });
+  ['engine','tyre','fork','chain','brake','battery'].forEach(function(n){ var i=new Image(); i.src='img/'+n+'.jpg'; parts[n]=i; });
+  function D(){ return DATA[mode]; }
+  function size(){ var w=cv.parentElement.clientWidth; if(!w) return false; var dpr=Math.min(window.devicePixelRatio||1,3);
+    var pw=Math.round(w*dpr), ph=Math.round(w*D().H/D().W*dpr);
+    if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; tcv.width=pw; tcv.height=ph; mcv.width=pw; mcv.height=ph; cv.style.height=(w*D().H/D().W)+'px'; } return true; }
+  function ell(g,e,p){ g.save(); g.translate(e[0],e[1]); g.scale(e[2]*p,e[3]*p); var gr=g.createRadialGradient(0,0,0,0,0,1); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.62,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,1,0,6.2832); g.fill(); g.restore(); }
+  function ease(x){ return x<0?0:x>1?1:1-Math.pow(1-x,3); }
+  function paint(now){
+    if(!size()) return; var d=D(), im=imgs[mode]; if(!im.complete||!im.naturalWidth) return;
+    var s=cv.width/d.W, steps=d.steps, last=steps.length-1, p=ease((now-t0)/900);
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    // silhouette
+    tcv.getContext('2d').setTransform(1,0,0,1,0,0);
+    var g=tcv.getContext('2d'); g.clearRect(0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-over'; g.drawImage(im,0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-in'; g.fillStyle='#1c2845'; g.fillRect(0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-over';
+    ctx.drawImage(tcv,0,0);
+    // mask of revealed regions
+    var m=mcv.getContext('2d'); m.setTransform(1,0,0,1,0,0); m.clearRect(0,0,mcv.width,mcv.height); m.setTransform(s,0,0,s,0,0);
+    for(var i=0;i<=cur;i++){ var st=steps[i], pp=(i<cur)?1:p;
+      if(st.e) st.e.forEach(function(e){ ell(m,e,pp); }); else { m.fillStyle='rgba(255,255,255,'+pp+')'; m.fillRect(0,0,d.W,d.H); } }
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-over'; g.drawImage(im,0,0,tcv.width,tcv.height);
+    g.globalCompositeOperation='destination-in'; g.drawImage(mcv,0,0); g.globalCompositeOperation='source-over';
+    ctx.drawImage(tcv,0,0);
+    // current step highlight + flying part photo
+    ctx.setTransform(s,0,0,s,0,0); var cs=steps[cur];
+    if(cs.e){ var pulse=0.5+0.5*Math.sin(now/220); ctx.save(); ctx.strokeStyle='rgba(249,115,22,'+(0.55+0.45*pulse)+')'; ctx.lineWidth=2.4; ctx.setLineDash([6,4]);
+      cs.e.forEach(function(e){ ctx.beginPath(); ctx.ellipse(e[0],e[1],e[2]*0.95,e[3]*0.95,0,0,6.2832); ctx.stroke(); }); ctx.restore();
+      if(cs.ph && parts[cs.ph].complete && p<1){ var e0=cs.e[0], x=30+(e0[0]-30)*p, y=24+(e0[1]-24)*p, r=24*(1-0.35*p); ctx.save(); ctx.globalAlpha=1-Math.max(0,(p-0.8)/0.2); ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.clip(); var pi=parts[cs.ph]; var q=Math.min(pi.naturalWidth,pi.naturalHeight); ctx.drawImage(pi,(pi.naturalWidth-q)/2,(pi.naturalHeight-q)/2,q,q,x-r,y-r,2*r,2*r); ctx.restore(); ctx.save(); ctx.globalAlpha=1-Math.max(0,(p-0.8)/0.2); ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.stroke(); ctx.restore(); } }
+  }
+  function info(){
+    var d=D(), st=d.steps[cur], L=AT[LANG];
+    $('asm-title').textContent = (mode==='bike'? L.title : (LANG==='te'?'కారు ఎలా తయారవుతుంది — దశలవారీ':'How a car is built — step by step'));
+    $('asm-bike').textContent=L.bike; $('asm-car').textContent=bikeDone?L.car:L.carLock; $('asm-car').disabled=!bikeDone; $('asm-bike').className='asmm'+(mode==='bike'?' on':''); $('asm-car').className='asmm'+(mode==='car'?' on':'');
+    $('tabbtn-asm').textContent=(LANG==='te'?'తయారీ':'Assemble');
+    $('asm-num').textContent=(cur+1)+'/'+d.steps.length; $('asm-name').textContent=st.n[LANG]; $('asm-text').textContent=st.d[LANG]; $('asm-note').textContent=L.note;
+    $('asm-play').textContent=auto?L.pause:L.play;
+    var dots=$('asm-dots'); dots.innerHTML=''; d.steps.forEach(function(_,i){ var b=document.createElement('i'); b.className=i===cur?'on':(i<cur?'done':''); dots.appendChild(b); });
+    var ph=$('asm-photo'), cc=$('asm-crop');
+    if(st.ph){ ph.style.display='block'; cc.style.display='none'; ph.src='img/'+st.ph+'.jpg'; $('asm-cap').textContent=L.real; }
+    else { ph.style.display='none'; cc.style.display='block'; var g=cc.getContext('2d'), im=imgs[mode], e=st.e?st.e[0]:[d.W/2,d.H/2,d.W/2,d.H/2];
+      g.fillStyle='#0e1730'; g.fillRect(0,0,320,200); if(im.complete&&im.naturalWidth){ var k=im.naturalWidth/d.W, sw=Math.min(d.W,e[2]*2.4), sh=Math.min(d.H,e[3]*2.4*1.0); var sx=Math.max(0,Math.min(d.W-sw,e[0]-sw/2)), sy=Math.max(0,Math.min(d.H-sh,e[1]-sh/2)); var sc=Math.min(320/sw,200/sh); g.drawImage(im,sx*k,sy*k,sw*k,sh*k,(320-sw*sc)/2,(200-sh*sc)/2,sw*sc,sh*sc); }
+      $('asm-cap').textContent=L.crop; }
+    if(st.n===undefined) return;
+    if(mode==='bike' && cur===d.steps.length-1 && !bikeDone){ bikeDone=true; $('asm-car').disabled=false; $('asm-car').textContent=L.car; }
+  }
+  function go(i){ var n=D().steps.length; cur=Math.max(0,Math.min(n-1,i)); t0=performance.now(); info(); if(cur===n-1&&auto) stopAuto(); }
+  function stopAuto(){ if(auto){ clearInterval(auto); auto=null; } $('asm-play').textContent=AT[LANG].play; }
+  function startAuto(){ if(cur>=D().steps.length-1) go(0); auto=setInterval(function(){ go(cur+1); },2600); $('asm-play').textContent=AT[LANG].pause; }
+  $('asm-next').addEventListener('click',function(){ stopAuto(); go(cur+1); });
+  $('asm-prev').addEventListener('click',function(){ stopAuto(); go(cur-1); });
+  $('asm-play').addEventListener('click',function(){ if(auto) stopAuto(); else startAuto(); });
+  $('asm-bike').addEventListener('click',function(){ stopAuto(); mode='bike'; go(0); });
+  $('asm-car').addEventListener('click',function(){ if(!bikeDone) return; stopAuto(); mode='car'; go(0); });
+  $('asm-short').addEventListener('click',function(){ document.getElementById('tabbtn-asm').click(); });
+  $('lang-btn').addEventListener('click',function(){ setTimeout(function(){ info(); $('asm-short').textContent=AT[LANG].short; },0); });
+  $('asm-short').textContent=AT[LANG].short;
+  function loop(now){ if($('sec-asm').classList.contains('on')) paint(now); requestAnimationFrame(loop); }
+  imgs.bike.onload=function(){ info(); }; 
+  info(); t0=performance.now(); requestAnimationFrame(loop);
+  window.Asm={ go:function(i){ mode='bike'; go(i); }, car:function(i){ bikeDone=true; mode='car'; go(i); }, done:function(){ bikeDone=true; info(); } };
 })();
 </script>
 </body>
