@@ -1529,12 +1529,20 @@ function updateStrokeLabel(){
 #install-btn{top:64px!important;bottom:auto!important;right:10px!important;width:68px!important;height:68px!important;flex-direction:column;gap:0!important;z-index:200!important}
 #install-btn .it{display:block!important;font-size:0!important;font-weight:900;letter-spacing:.3px;line-height:1.1;text-align:center;max-width:60px;white-space:normal}
 #install-btn .ig{font-size:24px!important}#install-btn .it:after{content:'APP INSTALL';font-size:9px;font-weight:900;display:block}
-#dual{display:flex;gap:8px;margin:6px 82px 10px 0}
-#dual a{flex:1;animation:duoFloat 3.2s ease-in-out infinite;text-align:center;text-decoration:none;color:#fff;font-weight:900;font-size:14px;padding:11px 6px;border-radius:14px;line-height:1.3;border:1px solid #ffffff55;box-shadow:0 4px 0 #1e1b4b,0 8px 12px #0007;text-shadow:0 1px 0 #0006}
-#dual a.m{background:linear-gradient(135deg,#f59e0b,#dc2626)}#dual a.b{background:linear-gradient(135deg,#0ea5e9,#7c3aed)}
-@keyframes duoFloat{50%{transform:translateY(-3px)}}#dual a small{font-weight:700;font-size:11px}
-</style>
-<script>(function(){ if(window.top!==window.self) return; function go(){ var w=document.querySelector('.wrap'); if(!w||document.getElementById('dual')) return; var d=document.createElement('div'); d.id='dual'; d.innerHTML='<a class="m" href="../">📘 SV MECHONIC PRO<br><small>కోర్సులు · Courses</small></a><a class="b" href="./">🏍🚗 Bike Lab 3D<br><small>మీరు ఇక్కడ ఉన్నారు</small></a>'; w.insertBefore(d,w.firstChild); }
+#dual{display:flex;gap:10px;margin:6px 82px 12px 0}
+#dual a{flex:1}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.duo-b,#dual a{--c1:#fbbf24;--c2:#f43f5e;position:relative;overflow:hidden;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:128px;padding:12px 6px;border:3px solid transparent;border-radius:22px;color:#fff;text-align:center;text-decoration:none;font-family:inherit;line-height:1.3;cursor:pointer;background:linear-gradient(160deg,#101a3dee,#05081cf2) padding-box,conic-gradient(from var(--a),var(--c1),var(--c2),#fff,var(--c1)) border-box;box-shadow:0 0 18px var(--c1),0 0 40px var(--c2),inset 0 0 22px #ffffff22,0 10px 0 #00000066;animation:heroSpin 4s linear infinite,heroTilt 4.5s ease-in-out infinite;transform-origin:50% 100%;text-shadow:0 2px 6px #000}
+.duo-l,#dual a.b{--c1:#22d3ee;--c2:#a855f7;animation-delay:0s,-2s}
+.duo-b .hi,#dual .hi{width:50px;height:50px;filter:drop-shadow(0 0 8px var(--c1));color:var(--c1);animation:heroPop 2.4s ease-in-out infinite}
+.duo-b b,#dual a b{font-size:17px;font-weight:900;letter-spacing:.8px;background:linear-gradient(90deg,#fff,var(--c1));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.duo-b small,#dual a small{display:block;font-size:12px;font-weight:700;color:#e8f4ff}
+.duo-b:after,#dual a:after{content:'';position:absolute;top:-60%;bottom:-60%;left:-70%;width:28%;background:linear-gradient(90deg,transparent,#ffffff77,transparent);transform:rotate(20deg);animation:installshine 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes heroSpin{to{--a:360deg}}@keyframes heroTilt{0%,100%{transform:perspective(500px) rotateX(5deg) rotateY(-5deg)}50%{transform:perspective(500px) rotateX(-3deg) rotateY(5deg) translateY(-3px)}}@keyframes heroPop{50%{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.duo-b,#dual a,.duo-b .hi,#dual .hi,.duo-b:after,#dual a:after{animation:none}}
+@keyframes installshine{50%,100%{left:130%}}</style>
+<script>(function(){ if(window.top!==window.self) return; function go(){ var w=document.querySelector('.wrap'); if(!w||document.getElementById('dual')) return; var d=document.createElement('div'); d.id='dual'; d.innerHTML='<a class="m" href="../"><svg class="hi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/><circle cx="32" cy="32" r="19" stroke-dasharray="6 5"/></svg><b>MECHONIC PRO</b><small>కోర్సులు · Courses</small></a><a class="b" href="./"><svg class="hi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="42" r="10"/><circle cx="50" cy="42" r="10"/><path d="M14 42l10-18h14l12 18M24 24l-4-6h-6M38 24l6-8h6M30 42l8-18"/></svg><b>BIKE &amp; CAR 3D LAB</b><small>మీరు ఇక్కడ ఉన్నారు</small></a>'; w.insertBefore(d,w.firstChild); }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); setTimeout(go,600); })();</script>
 </body>
 </html>
