@@ -53,7 +53,7 @@
   s.innerHTML='<h2 class="sec" id="fbtitle"></h2><div class="r3w"><canvas id="fbcv"></canvas><div id="fbcap"></div></div><div class="r3b"><button class="pri" id="fba"></button><button id="fbr"></button><button id="fbs"></button></div><p class="r3n" id="fbnote"></p><p class="r3n">Credits: bike model "Road motorcycle" by Innerscene Corp (CC0). Ratchet sound by Rudmer_Rotteveel on Freesound (CC0).</p>';
   var r3=$('sec-real3d')||sec; r3.parentNode.insertBefore(s,r3.nextSibling);
   var tabs=document.querySelector('.tab').parentNode, tb=document.createElement('button'); tb.className='tab'; tb.setAttribute('data-tab','fullbike'); tb.id='tabbtn-fullbike'; tabs.insertBefore(tb,$('tabbtn-real3d')||$('tabbtn-parts'));
-  var OFS=0.6, byNameG={}; var cv=$('fbcv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
+  var stopAt=0, OFS=0.6, byNameG={}; var cv=$('fbcv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
   var ratchet=new Audio('audio/ratchet.mp3'); ratchet.loop=true; ratchet.preload='auto';
   function b64(x,C){ var b=atob(x), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new C(u.buffer); }
   function ease(x){ x=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-x,3); }
@@ -86,12 +86,15 @@
       var ms=[]; Object.keys(byName).forEach(function(n){ if(!used[n]&&st.re.test(n)){ used[n]=1; ms.push(byName[n]); } });
       var cx=0; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox; cx+= (b.min.x+b.max.x)/2; }); cx=ms.length?cx/ms.length:0;
       var evs=[]; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox, mx=(b.min.x+b.max.x)/2; var o=st.off||[ (Math.abs(mx)<0.01? (st.side||1): Math.sign(mx)*st.side),0,0 ]; evs.push({m:m,off:[o[0]*OFS,o[1]*OFS,o[2]*OFS]}); });
-      tl.push({t0:t,dur:1.0,evs:evs,en:st.en,te:st.te}); t+=1.0+0.35; });
+      tl.push({t0:t,dur:1.0,evs:evs,en:st.en,te:st.te,t1:t+1.0}); t+=1.0+0.35; });
     total=t+0.6; ready=true; onSize(); applyT(); requestAnimationFrame(loop);
     var miss=Object.keys(byName).filter(function(n){return !used[n];}); window.__fbmiss=miss;
     miss.forEach(function(n){ byName[n].visible=true; });  /* safety: never leave a part out */
   }
-  function ray(target,o,d){ var dir=new THREE.Vector3(d[0],d[1],d[2]).normalize(); var rc=new THREE.Raycaster(new THREE.Vector3(o[0],o[1],o[2]),dir); var objs=[]; Object.keys(byNameG).forEach(function(n){ if(target.test(n)){ byNameG[n].updateMatrixWorld(true); objs.push(byNameG[n]); } }); var h=rc.intersectObjects(objs,false); return h.length?{base:h[0].point.clone(),ax:dir.clone().negate(),sc:0.55}:null; }
+  var SCN=0.55; function ray(target,o,d){ var dir=new THREE.Vector3(d[0],d[1],d[2]).normalize(); var rc=new THREE.Raycaster(new THREE.Vector3(o[0],o[1],o[2]),dir); var objs=[]; Object.keys(byNameG).forEach(function(n){ if(target.test(n)){ byNameG[n].updateMatrixWorld(true); objs.push(byNameG[n]); } }); var h=rc.intersectObjects(objs,false); if(h.length) return {base:h[0].point.clone(),ax:dir.clone().negate(),sc:SCN};
+    var best=null,bd=1e9,ln=new THREE.Line3(rc.ray.origin.clone(),rc.ray.origin.clone().addScaledVector(dir,6)),tmp=new THREE.Vector3(),cp=new THREE.Vector3();
+    objs.forEach(function(o){ var P=o.geometry.attributes.position; for(var i=0;i<P.count;i+=2){ tmp.set(P.getX(i),P.getY(i),P.getZ(i)); ln.closestPointToPoint(tmp,true,cp); var d=cp.distanceTo(tmp); if(d<bd){ bd=d; best=tmp.clone(); } } });
+    return (best&&bd<0.2)?{base:best,ax:dir.clone().negate(),sc:SCN}:null; }
   function side(target,y,z){ return [ray(target,[1.6,y,z],[-1,0,0]),ray(target,[-1.6,y,z],[1,0,0])]; }
   function down(target,pts){ return pts.map(function(p){ return ray(target,[p[0],2.2,p[1]],[0,-1,0]); }); }
   var JOINTS={
@@ -122,7 +125,7 @@
       var ng=new THREE.Group(); ng.visible=false; var hx=new THREE.Mesh(new THREE.CylinderGeometry(0.027,0.027,0.022,6),bm); hx.position.y=0.011; hx.castShadow=true; ng.add(hx);
       var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.0118,0.0118,0.0225,16),dk); hole.position.y=0.011; ng.add(hole); ng.scale.setScalar(it.sc); scene.add(stg); scene.add(ng);
       nuts.push({stg:stg,ng:ng,base:it.base,ax:it.ax,q:q,sc:it.sc,t0:t0+k*NUT_DUR,dur:NUT_DUR-0.1,label:st}); k++; });
-    tl.push({t0:t0,dur:0,evs:[],en:st.en,te:st.te,nuts:1}); return k;
+    tl.push({t0:t0,dur:0,evs:[],en:st.en,te:st.te,nuts:1,t1:t0+k*NUT_DUR}); return k;
   }
   function applyT(){
     var msg=null, active=false;
@@ -138,7 +141,7 @@
   }
   function onSize(){ var w=cv.clientWidth||340,h=cv.clientHeight||380; if(R){ R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } }
   function loop(t){ requestAnimationFrame(loop); if(s.className.indexOf('on')<0) return; var dt=Math.min(0.05,(t-last)/1000||0); last=t;
-    if(playing){ T+=dt; if(T>=total){ T=total; playing=false; } applyT(); } ctl.autoRotate=spin; ctl.update(); R.render(scene,cam); }
+    if(playing){ T+=dt; if(stopAt&&T>=stopAt){ T=stopAt; playing=false; stopAt=0; } if(T>=total){ T=total; playing=false; } applyT(); } ctl.autoRotate=spin; ctl.update(); R.render(scene,cam); }
   function labels(){ var x=TX[L()]; tb.textContent=x.tab; $('fbtitle').textContent=x.title; $('fba').textContent=x.assemble; $('fbr').textContent=x.reset; $('fbs').textContent=x.spin; $('fbnote').textContent=x.note; if(ready) applyT(); }
   labels(); $('lang-btn').addEventListener('click',function(){ setTimeout(labels,0); });
   var SECS=['live','engine','asm','parts','problems','real3d','fullbike','fullcar'];
@@ -150,9 +153,22 @@
   $('fba').onclick=function(){ if(T>=total-0.01||T===0) T=0; playing=true; ratchet.currentTime=0; applyT(); };
   $('fbr').onclick=function(){ T=0; playing=false; if(!ratchet.paused) ratchet.pause(); if(ready) applyT(); };
   $('fbs').onclick=function(){ spin=!spin; };
-  window.FullBike={nuts:function(){ return nuts.map(function(n){ return {l:n.label.en,t:n.t0,p:[n.base.x,n.base.y,n.base.z]}; }); },view:function(px,py,pz,tx,ty,tz){ ctl.autoRotate=false; spin=false; ctl.target.set(tx,ty,tz); cam.position.set(px,py,pz); ctl.update(); },seek:function(t){ if(!ready) return; playing=false; T=t; applyT(); },total:function(){return total;},ready:function(){return ready;},missing:function(){return window.__fbmiss;}};
+  window.FullBike={stages:function(){ return tl.map(function(x){ return {en:x.en,t0:x.t0,t1:x.t1||(x.t0+x.dur)}; }); },playRange:function(a,b2){ if(!ready) return; T=Math.max(0,a-0.1); stopAt=b2+0.5; playing=true; ratchet.currentTime=0; applyT(); },nuts:function(){ return nuts.map(function(n){ return {l:n.label.en,t:n.t0,p:[n.base.x,n.base.y,n.base.z]}; }); },view:function(px,py,pz,tx,ty,tz){ ctl.autoRotate=false; spin=false; ctl.target.set(tx,ty,tz); cam.position.set(px,py,pz); ctl.update(); },seek:function(t){ if(!ready) return; playing=false; T=t; applyT(); },total:function(){return total;},ready:function(){return ready;},missing:function(){return window.__fbmiss;}};
 })();
 (function(){ var a=document.getElementById('sec-asm'); if(!a||!document.getElementById('tabbtn-fullbike')) return; var b=document.createElement('button'); b.id='asm-to-3d'; b.style.cssText='display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #38bdf8;background:#0b2a45;color:#fff;font-weight:800;font-size:15px;box-shadow:0 0 12px rgba(56,189,248,.4)';
   function lab(){ b.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'▶ See the full bike assemble in 3D (all parts fly in)':'▶ పూర్తి బైక్ 3Dలో అమరడం చూడండి (అన్ని భాగాలు ఎగురుతూ వచ్చి అమరతాయి)'; } lab(); document.getElementById('lang-btn').addEventListener('click',function(){ setTimeout(lab,0); });
   b.onclick=function(){ document.getElementById('tabbtn-fullbike').click(); setTimeout(function(){ var x=document.getElementById('fba'); if(x) x.click(); },700); };
   a.insertBefore(b,a.firstChild.nextSibling||null); })();
+
+/* Assemble tab -> 3D: each flat-photo step gets a button that plays that stage of the real 3D assembly */
+(function(){ var ctl=document.querySelector('#sec-asm .asmctl'); if(!ctl||!window.Asm||!document.getElementById('tabbtn-fullbike')) return;
+  var MAPB=[['Frame','Swing arm and shock nuts'],['Engine crankcase','Exhaust flange and muffler nuts'],['Rear wheel, brake disc','Rear axle nuts'],['Steering head tube and triple clamps (generated connectors)','Front axle nuts'],['Rear wheel, brake disc','Rear axle nuts'],['Front wheel, brake discs','Front axle nuts'],['Fuel tank','Seat nuts'],['Tail light','Headlight nuts'],['Frame','Foot peg nuts']];
+  var MAPC=[['Underbody and chassis floor','Lower body shell'],['Underbody and chassis floor','Lower body shell'],['Rear wheels and brake discs','Front wheel lug nuts'],['Rear wheels and brake discs','Front wheel lug nuts'],['Cabin and roof','Mirror nuts'],['Grille and number plates','Tail lamp nuts']];
+  var b=document.createElement('button'); b.id='asm-step3d'; b.style.cssText='display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;border:1px solid #4ade80;background:linear-gradient(180deg,#4ade80,#15803d);color:#fff;font-weight:900;font-size:15px;text-shadow:0 1px 0 #14532d;box-shadow:0 4px 0 #14532d,0 8px 12px rgba(0,0,0,.4);font-family:inherit';
+  ctl.parentNode.insertBefore(b,ctl.nextSibling);
+  function st(){ return window.Asm.st(); }
+  function lab(){ var s=st(), en=(typeof LANG!=='undefined'&&LANG==='en'); b.textContent=(en?'▶ Play this step in 3D (parts and nuts fit)':'▶ ఈ దశను 3Dలో చూడండి (భాగాలు, నట్లు అమరతాయి)')+' · '+(s.s+1); }
+  setInterval(lab,500); lab();
+  b.onclick=function(){ var s=st(), car=s.m==='car', api=car?window.FullCar:window.FullBike, tab=car?'tabbtn-fullcar':'tabbtn-fullbike', map=(car?MAPC:MAPB)[Math.min(s.s,(car?MAPC:MAPB).length-1)];
+    document.getElementById(tab).click(); setTimeout(function(){ if(!api||!api.stages) return; var sg=api.stages(), a=null, z=null; sg.forEach(function(x){ if(x.en===map[0]&&a===null) a=x.t0; if(x.en===map[1]) z=x.t1; }); if(a===null) a=0; if(z===null) z=a+8; api.playRange(a,z); },900); };
+})();
