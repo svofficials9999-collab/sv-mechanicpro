@@ -8,29 +8,41 @@
   var STEPS=[
    {re:/^Frame rail/,off:[0,0.9,0],en:'Frame',te:'ఫ్రేమ్'},
    {re:/^Crankcase/,off:[0,-0.9,0],en:'Engine crankcase',te:'ఇంజిన్ క్రాంక్‌కేస్'},
+   {joints:'eng',en:'Engine mount nuts',te:'ఇంజిన్ మౌంట్ నట్లు'},
    {re:/^(Cylinder block|Cooling fin)/,off:[0,0.9,0],en:'Cylinders and cooling fins',te:'సిలిండర్లు, కూలింగ్ ఫిన్లు'},
+   {joints:'head',en:'Cylinder head nuts',te:'సిలిండర్ హెడ్ నట్లు'},
    {re:/^Exhaust header/,side:1.0,en:'Exhaust headers',te:'ఎగ్జాస్ట్ హెడర్లు'},
    {re:/^Exhaust pipe/,side:1.0,en:'Exhaust pipes',te:'ఎగ్జాస్ట్ పైపులు'},
    {re:/^Muffler/,off:[0,0,-1.0],en:'Mufflers',te:'సైలెన్సర్లు'},
+   {joints:'exh',en:'Exhaust flange and muffler nuts',te:'ఎగ్జాస్ట్, సైలెన్సర్ నట్లు'},
    {re:/^Rear swing arm/,off:[0,-0.4,-1.0],en:'Swing arm',te:'స్వింగ్ ఆర్మ్'},
    {re:/^Rear shock/,off:[0,0.9,0],en:'Rear shock absorbers',te:'వెనుక షాక్ అబ్జార్బర్లు'},
+   {joints:'swing',en:'Swing arm and shock nuts',te:'స్వింగ్ ఆర్మ్, షాక్ నట్లు'},
    {re:/^(Rear tire|Rear rim|Rear spoke|Rear hub|Rear brake disc)/,off:[1.3,0,0],en:'Rear wheel, brake disc',te:'వెనుక చక్రం, బ్రేక్ డిస్క్'},
    {nuts:'rear',en:'Rear axle nuts',te:'వెనుక ఆక్సిల్ నట్లు'},
    {re:/^GEN-/,off:[0,0.6,0.3],en:'Steering head tube and triple clamps (generated connectors)',te:'స్టీరింగ్ హెడ్ ట్యూబ్, ట్రిపుల్ క్లాంపులు (యాప్‌లో తయారుచేసిన కనెక్టర్లు)'},
    {re:/^(Fork stanchion|Fork slider)/,off:[0,0.8,0],en:'Front fork',te:'ముందు ఫోర్క్'},
+   {joints:'clamp',en:'Triple clamp nuts',te:'ట్రిపుల్ క్లాంప్ నట్లు'},
    {re:/^(Front tire|Front rim|Front spoke|Front hub|Front brake disc)/,off:[1.3,0,0],en:'Front wheel, brake discs',te:'ముందు చక్రం, బ్రేక్ డిస్క్లు'},
    {nuts:'front',en:'Front axle nuts',te:'ముందు ఆక్సిల్ నట్లు'},
    {re:/^Front mudguard/,off:[0,0.9,0.3],en:'Front mudguard',te:'ముందు మడ్‌గార్డ్'},
+   {joints:'guard',en:'Front mudguard nuts',te:'ముందు మడ్‌గార్డ్ నట్లు'},
    {re:/^Handlebar/,off:[0,0.9,0],en:'Handlebar',te:'హ్యాండిల్‌బార్'},
+   {joints:'bar',en:'Handlebar clamp nuts',te:'హ్యాండిల్‌బార్ క్లాంప్ నట్లు'},
    {re:/^(Grip|Mirror stalk|Mirror)/,side:0.9,en:'Grips and mirrors',te:'గ్రిప్స్, మిర్రర్లు'},
    {re:/^Fuel tank/,off:[0,1.0,0],en:'Fuel tank',te:'ఇంధన ట్యాంక్'},
+   {joints:'tank',en:'Fuel tank nuts',te:'ఇంధన ట్యాంక్ నట్లు'},
    {re:/^Seat/,off:[0,1.0,0],en:'Seat',te:'సీటు'},
+   {joints:'seat',en:'Seat nuts',te:'సీటు నట్లు'},
    {re:/^Tail fairing/,off:[0,0.8,-0.9],en:'Tail fairing',te:'టెయిల్ ఫెయిరింగ్'},
    {re:/^Rear mudguard/,off:[0,0.8,-0.4],en:'Rear mudguard',te:'వెనుక మడ్‌గార్డ్'},
    {re:/^Rear light/,off:[0,0.3,-1.0],en:'Tail light',te:'టెయిల్ లైట్'},
+   {joints:'tail',en:'Tail section nuts',te:'టెయిల్ భాగం నట్లు'},
    {re:/^(Headlight)/,off:[0,0.3,1.0],en:'Headlight',te:'హెడ్‌లైట్'},
+   {joints:'headl',en:'Headlight nuts',te:'హెడ్‌లైట్ నట్లు'},
    {re:/^Turn signal/,side:0.9,en:'Turn signals',te:'ఇండికేటర్లు'},
-   {re:/^Foot peg/,side:0.9,en:'Foot pegs',te:'ఫుట్ పెగ్స్'}
+   {re:/^Foot peg/,side:0.9,en:'Foot pegs',te:'ఫుట్ పెగ్స్'},
+   {joints:'pegs',en:'Foot peg nuts',te:'ఫుట్ పెగ్ నట్లు'}
   ];
   var TX={te:{tab:'పూర్తి బైక్',title:'పూర్తి బైక్ — అన్ని భాగాలు ఆటోమేటిక్‌గా ఒక్కొక్కటిగా అమరతాయి',assemble:'▶ అసెంబుల్',reset:'⏮ మళ్ళీ',spin:'🔄 తిరగడం',idle:'అసెంబుల్ నొక్కండి. తాకి తిప్పండి, రెండు వేళ్లతో జూమ్ చేయండి.',fit:'బిగిస్తున్నాం',nut:'నట్ దారంపై తిప్పి టైట్ చేస్తున్నాం',done:'బైక్ పూర్తయింది — అన్ని భాగాలు అమరాయి.',
      note:'ఇది ఉచిత (CC0) సాధారణ రోడ్ మోటార్‌సైకిల్ 3D నమూనా: 86 వేర్వేరు భాగాలు. ఏదైనా ప్రత్యేక కంపెనీ బైక్ కాదు, ఫోటో కాదు. అమర్చే క్రమం సాధారణ అసెంబ్లీ క్రమం; ఆక్సిల్ నట్లు, వాషర్లు ఈ యాప్‌లో తయారుచేసిన సాధారణ నమూనాలు. రాట్చెట్ శబ్దం నిజమైన CC0 రికార్డింగ్.'},
@@ -41,7 +53,7 @@
   s.innerHTML='<h2 class="sec" id="fbtitle"></h2><div class="r3w"><canvas id="fbcv"></canvas><div id="fbcap"></div></div><div class="r3b"><button class="pri" id="fba"></button><button id="fbr"></button><button id="fbs"></button></div><p class="r3n" id="fbnote"></p><p class="r3n">Credits: bike model "Road motorcycle" by Innerscene Corp (CC0). Ratchet sound by Rudmer_Rotteveel on Freesound (CC0).</p>';
   var r3=$('sec-real3d')||sec; r3.parentNode.insertBefore(s,r3.nextSibling);
   var tabs=document.querySelector('.tab').parentNode, tb=document.createElement('button'); tb.className='tab'; tb.setAttribute('data-tab','fullbike'); tb.id='tabbtn-fullbike'; tabs.insertBefore(tb,$('tabbtn-real3d')||$('tabbtn-parts'));
-  var OFS=0.6; var cv=$('fbcv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
+  var OFS=0.6, byNameG={}; var cv=$('fbcv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
   var ratchet=new Audio('audio/ratchet.mp3'); ratchet.loop=true; ratchet.preload='auto';
   function b64(x,C){ var b=atob(x), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new C(u.buffer); }
   function ease(x){ x=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-x,3); }
@@ -58,7 +70,7 @@
     var rim=new THREE.DirectionalLight(0x7dd3fc,0.6); rim.position.set(-3,2,-3); scene.add(rim);
     var fl=new THREE.Mesh(new THREE.CircleGeometry(1.6,64),new THREE.MeshStandardMaterial({color:0x0c1324,roughness:1,metalness:0,envMapIntensity:0.05})); fl.rotation.x=-Math.PI/2; fl.position.y=-0.003; fl.receiveShadow=true; scene.add(fl);
     var ring=new THREE.Mesh(new THREE.RingGeometry(1.52,1.6,64),new THREE.MeshBasicMaterial({color:0xf97316,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; scene.add(ring);
-    var byName={}; var GHM=new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:0.07,depthWrite:false,wireframe:false});
+    var byName={}; byNameG=byName; var GHM=new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:0.07,depthWrite:false,wireframe:false});
     window.BIKE3D.forEach(function(m){ var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(b64(m.p,Float32Array),3)); geo.setAttribute('normal',new THREE.BufferAttribute(b64(m.n,Float32Array),3)); geo.setIndex(new THREE.BufferAttribute(b64(m.i,Uint32Array),1));
       var col=new THREE.Color(m.c[0],m.c[1],m.c[2]); var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,metalness:m.m,roughness:m.r,side:THREE.DoubleSide})); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; mesh.userData.name=m.name; scene.add(mesh); var gh=new THREE.Mesh(geo,GHM); gh.renderOrder=-1; scene.add(gh); byName[m.name]=mesh; });
     (function(){ var sm=new THREE.MeshStandardMaterial({color:0x3a414d,metalness:0.8,roughness:0.4}); var cm=new THREE.MeshStandardMaterial({color:0xaab3c0,metalness:0.9,roughness:0.3});
@@ -70,7 +82,7 @@
     })();
     var used={}, t=0.4;
     STEPS.forEach(function(st){
-      if(st.nuts){ buildNuts(st.nuts,t,st); t+=2*1.5+0.4; return; }
+      if(st.nuts||st.joints){ var lst=JOINTS[st.nuts||st.joints](); var kk=buildNutList(lst,t,st); t+=kk*NUT_DUR+0.3; return; }
       var ms=[]; Object.keys(byName).forEach(function(n){ if(!used[n]&&st.re.test(n)){ used[n]=1; ms.push(byName[n]); } });
       var cx=0; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox; cx+= (b.min.x+b.max.x)/2; }); cx=ms.length?cx/ms.length:0;
       var evs=[]; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox, mx=(b.min.x+b.max.x)/2; var o=st.off||[ (Math.abs(mx)<0.01? (st.side||1): Math.sign(mx)*st.side),0,0 ]; evs.push({m:m,off:[o[0]*OFS,o[1]*OFS,o[2]*OFS]}); });
@@ -79,27 +91,47 @@
     var miss=Object.keys(byName).filter(function(n){return !used[n];}); window.__fbmiss=miss;
     miss.forEach(function(n){ byName[n].visible=true; });  /* safety: never leave a part out */
   }
-  function buildNuts(which,t0,st){
-    var z=which==='rear'?-0.71:0.74, y=0.33; var bm=new THREE.MeshStandardMaterial({color:0xd7dde6,metalness:0.95,roughness:0.28}), dk=new THREE.MeshStandardMaterial({color:0x1b1f27,metalness:0.8,roughness:0.5});
-    [-1,1].forEach(function(sx,k){
-      var base=new THREE.Vector3(sx*0.10,y,z), ax=new THREE.Vector3(sx,0,0), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),ax);
-      var stg=new THREE.Group(); stg.quaternion.copy(q); stg.position.copy(base); stg.visible=false;
+  function ray(target,o,d){ var dir=new THREE.Vector3(d[0],d[1],d[2]).normalize(); var rc=new THREE.Raycaster(new THREE.Vector3(o[0],o[1],o[2]),dir); var objs=[]; Object.keys(byNameG).forEach(function(n){ if(target.test(n)){ byNameG[n].updateMatrixWorld(true); objs.push(byNameG[n]); } }); var h=rc.intersectObjects(objs,false); return h.length?{base:h[0].point.clone(),ax:dir.clone().negate(),sc:0.55}:null; }
+  function side(target,y,z){ return [ray(target,[1.6,y,z],[-1,0,0]),ray(target,[-1.6,y,z],[1,0,0])]; }
+  function down(target,pts){ return pts.map(function(p){ return ray(target,[p[0],2.2,p[1]],[0,-1,0]); }); }
+  var JOINTS={
+   eng:function(){ return side(/^Crankcase/,0.40,0.10).concat(side(/^Crankcase/,0.50,-0.15)); },
+   head:function(){ return down(/^(Cylinder block|Cooling fin)/,[[0.06,0.12],[-0.06,-0.13]]); },
+   exh:function(){ return side(/^Exhaust header/,0.45,0.2).concat(side(/^Muffler/,0.375,-0.615)); },
+   swing:function(){ return side(/^Rear swing arm/,0.4,-0.3).concat(side(/^Rear shock/,0.6,-0.545)); },
+   clamp:function(){ return side(/^GEN-clamp upper/,1.03,0.52).concat(side(/^GEN-clamp lower/,0.84,0.56)); },
+   guard:function(){ return side(/^Front mudguard/,0.68,0.6).concat(side(/^Front mudguard/,0.66,0.9)); },
+   bar:function(){ return down(/^Handlebar/,[[0.08,0.4],[-0.08,0.4]]); },
+   tank:function(){ return down(/^Fuel tank/,[[0,0.4],[0,-0.1]]); },
+   seat:function(){ return down(/^Seat/,[[0.07,-0.25],[-0.07,-0.55]]); },
+   tail:function(){ return down(/^(Tail fairing|Rear mudguard)/,[[0,-0.75],[0,-0.95]]); },
+   headl:function(){ return [0.07,-0.07].map(function(x){ return ray(/^Headlight shell/,[x,0.98,2],[0,0,-1]); }); },
+   pegs:function(){ return side(/^Foot peg/,0.41,-0.14) },
+   rear:function(){ return [-1,1].map(function(sx){ return {base:new THREE.Vector3(sx*0.10,0.33,-0.71),ax:new THREE.Vector3(sx,0,0),sc:1}; }); },
+   front:function(){ return [-1,1].map(function(sx){ return {base:new THREE.Vector3(sx*0.10,0.33,0.74),ax:new THREE.Vector3(sx,0,0),sc:1}; }); }
+  };
+  var NUT_DUR=1.1;
+  function buildNutList(list,t0,st){
+    var bm=new THREE.MeshStandardMaterial({color:0xd7dde6,metalness:0.95,roughness:0.28}), dk=new THREE.MeshStandardMaterial({color:0x1b1f27,metalness:0.8,roughness:0.5});
+    var k=0; list.forEach(function(it){ if(!it) return;
+      var q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),it.ax);
+      var stg=new THREE.Group(); stg.quaternion.copy(q); stg.position.copy(it.base); stg.scale.setScalar(it.sc); stg.visible=false;
       var stud=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.07,14),bm); stud.position.y=0.03; stud.castShadow=true; stg.add(stud);
       for(var r=0;r<12;r++){ var th=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.002,6,16),bm); th.rotation.x=Math.PI/2; th.position.y=0.005+r*0.0045; stg.add(th); }
       var wa=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.004,24),bm); wa.position.y=0.002; wa.castShadow=true; stg.add(wa);
       var ng=new THREE.Group(); ng.visible=false; var hx=new THREE.Mesh(new THREE.CylinderGeometry(0.027,0.027,0.022,6),bm); hx.position.y=0.011; hx.castShadow=true; ng.add(hx);
-      var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.0118,0.0118,0.0225,16),dk); hole.position.y=0.011; ng.add(hole); scene.add(stg); scene.add(ng);
-      nuts.push({stg:stg,ng:ng,base:base,ax:ax,q:q,t0:t0+k*1.5,dur:1.4}); });
-    tl.push({t0:t0,dur:0,evs:[],en:st.en,te:st.te,nuts:1,t1:t0+3.0});
+      var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.0118,0.0118,0.0225,16),dk); hole.position.y=0.011; ng.add(hole); ng.scale.setScalar(it.sc); scene.add(stg); scene.add(ng);
+      nuts.push({stg:stg,ng:ng,base:it.base,ax:it.ax,q:q,sc:it.sc,t0:t0+k*NUT_DUR,dur:NUT_DUR-0.1,label:st}); k++; });
+    tl.push({t0:t0,dur:0,evs:[],en:st.en,te:st.te,nuts:1}); return k;
   }
   function applyT(){
     var msg=null, active=false;
     tl.forEach(function(s){ s.evs.forEach(function(e){ var k=ease((T-s.t0)/s.dur); e.m.visible=T>=s.t0; e.m.position.set(e.off[0]*(1-k),e.off[1]*(1-k),e.off[2]*(1-k)); });
       if(!s.nuts&&T>=s.t0&&T<s.t0+s.dur+0.3) msg=TX[L()].fit+': '+s[L()]; });
     nuts.forEach(function(n,i){ var u=(T-n.t0)/n.dur; n.stg.visible=u>=-0.1; n.ng.visible=u>=0; if(u<0) return; var p=Math.max(0,Math.min(1,u));
-      var a1=Math.min(1,p/0.25), a2=Math.max(0,(p-0.25)/0.75); var h=0.12*(1-ease(a1))+0.05*(1-a2)+0.004;
+      var a1=Math.min(1,p/0.25), a2=Math.max(0,(p-0.25)/0.75); var h=(0.12*(1-ease(a1))+0.05*(1-a2)+0.004)*n.sc;
       n.ng.position.copy(n.base).addScaledVector(n.ax,h); var sp=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a2*Math.PI*2*5); n.ng.quaternion.copy(n.q).multiply(sp);
-      if(p>0.02&&p<1){ active=true; msg=TX[L()].nut+' '+(i+1); } });
+      if(p>0.02&&p<1){ active=true; msg=n.label[L()]+' — '+TX[L()].nut+' '+(i+1)+'/'+nuts.length; } });
     if(T>=total-0.6) msg=TX[L()].done;
     $('fbcap').textContent=msg||TX[L()].idle;
     if(playing&&active){ if(ratchet.paused){ try{ ratchet.play(); }catch(e){} } } else if(!ratchet.paused) ratchet.pause();
@@ -118,7 +150,7 @@
   $('fba').onclick=function(){ if(T>=total-0.01||T===0) T=0; playing=true; ratchet.currentTime=0; applyT(); };
   $('fbr').onclick=function(){ T=0; playing=false; if(!ratchet.paused) ratchet.pause(); if(ready) applyT(); };
   $('fbs').onclick=function(){ spin=!spin; };
-  window.FullBike={view:function(px,py,pz,tx,ty,tz){ ctl.autoRotate=false; spin=false; ctl.target.set(tx,ty,tz); cam.position.set(px,py,pz); ctl.update(); },seek:function(t){ if(!ready) return; playing=false; T=t; applyT(); },total:function(){return total;},ready:function(){return ready;},missing:function(){return window.__fbmiss;}};
+  window.FullBike={nuts:function(){ return nuts.map(function(n){ return {l:n.label.en,t:n.t0,p:[n.base.x,n.base.y,n.base.z]}; }); },view:function(px,py,pz,tx,ty,tz){ ctl.autoRotate=false; spin=false; ctl.target.set(tx,ty,tz); cam.position.set(px,py,pz); ctl.update(); },seek:function(t){ if(!ready) return; playing=false; T=t; applyT(); },total:function(){return total;},ready:function(){return ready;},missing:function(){return window.__fbmiss;}};
 })();
 (function(){ var a=document.getElementById('sec-asm'); if(!a||!document.getElementById('tabbtn-fullbike')) return; var b=document.createElement('button'); b.id='asm-to-3d'; b.style.cssText='display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #38bdf8;background:#0b2a45;color:#fff;font-weight:800;font-size:15px;box-shadow:0 0 12px rgba(56,189,248,.4)';
   function lab(){ b.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'▶ See the full bike assemble in 3D (all parts fly in)':'▶ పూర్తి బైక్ 3Dలో అమరడం చూడండి (అన్ని భాగాలు ఎగురుతూ వచ్చి అమరతాయి)'; } lab(); document.getElementById('lang-btn').addEventListener('click',function(){ setTimeout(lab,0); });
