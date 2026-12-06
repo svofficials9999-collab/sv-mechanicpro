@@ -133,6 +133,9 @@ h2.sec{font-size:18px;margin:4px 0 10px}
   margin-top:10px;border-left:3px solid var(--warn);background:#2a2208;
   border-radius:8px;padding:9px 12px;font-size:14px;color:#fde68a;
 }
+.mini{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0e1730}
+.minigl{display:block;width:100%;height:210px;touch-action:none}
+.minicap{font-size:12.5px;color:var(--mut);padding:8px 10px;border-top:1px solid var(--line)}
 footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--mut)}
 footer .f1{margin-bottom:6px}
 .gl-fallback{padding:30px 16px;text-align:center;font-size:14px;color:var(--mut)}
@@ -192,6 +195,7 @@ footer .f1{margin-bottom:6px}
 </div>
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
+<script src="mini3d.js"></script>
 <script>
 /* ---------- Language data ---------- */
 var LANG = 'te';
@@ -450,7 +454,10 @@ function renderStatic(){
 }
 
 function renderParts(){
-  var t = T[LANG], box = $('parts-list'); box.innerHTML = '';
+  var t = T[LANG], box = $('parts-list');
+  var olds = box.querySelectorAll('.mini');
+  for(var z=0;z<olds.length;z++) Mini3D.unmount(olds[z]);
+  box.innerHTML = '';
   PARTS.forEach(function(p, i){
     var d = p[LANG];
     var card = el('div','part');
@@ -465,7 +472,18 @@ function renderParts(){
     body.appendChild(el('h5','',t.job)); body.appendChild(el('p','',d.job));
     body.appendChild(el('h5','',t.signs)); body.appendChild(li(d.sg,false));
     body.appendChild(el('h5','',t.check)); body.appendChild(el('p','',d.ck));
-    btn.addEventListener('click', function(){ card.classList.toggle('open'); });
+    var mini = el('div','mini');
+    body.appendChild(mini);
+    btn.addEventListener('click', function(){
+      var willOpen = !card.classList.contains('open');
+      var all = box.querySelectorAll('.part.open');
+      for(var k=0;k<all.length;k++){
+        all[k].classList.remove('open');
+        var m = all[k].querySelector('.mini');
+        if(m) Mini3D.unmount(m);
+      }
+      if(willOpen){ card.classList.add('open'); Mini3D.mount(mini,'p'+i); }
+    });
     card.appendChild(btn); card.appendChild(body);
     box.appendChild(card);
   });
@@ -489,6 +507,8 @@ function renderProblems(){
 }
 function renderProbDetail(){
   var t = T[LANG], det = $('problem-detail');
+  var old = det.querySelector('.mini');
+  if(old) Mini3D.unmount(old);
   det.innerHTML = '';
   if(openProb < 0){ det.classList.remove('on'); return; }
   det.classList.add('on');
@@ -500,6 +520,9 @@ function renderProbDetail(){
   if(d.sf){ var s2 = el('div','safe2'); s2.appendChild(el('b','',t.sf + ': ')); s2.appendChild(el('span','',d.sf)); det.appendChild(s2); }
   var w = el('div','ws'); w.appendChild(el('b','',t.ws + ': ')); w.appendChild(el('span','',d.w));
   det.appendChild(w);
+  var mini = el('div','mini');
+  det.appendChild(mini);
+  Mini3D.mount(mini, 'q' + openProb);
   det.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
@@ -517,6 +540,7 @@ $('lang-btn').addEventListener('click', function(){
   LANG = (LANG === 'te') ? 'en' : 'te';
   renderStatic(); renderParts(); renderProblems();
   updateStrokeLabel();
+  Mini3D.caps();
 });
 renderStatic(); renderParts(); renderProblems();
 (function(){
@@ -532,6 +556,7 @@ var playing = true, theta = 0, speedF = 1, sparkT = 0;
 var pillColors = ['st0','st1','st2','st3'];
 function updateStrokeLabel(){
   var idx = Math.floor((theta % (Math.PI*4)) / Math.PI);
+  if(!(idx>=0&&idx<4)) idx=0;
   var t = T[LANG];
   var pill = $('stroke-pill');
   pill.textContent = String(idx+1);
@@ -639,7 +664,7 @@ function updateStrokeLabel(){
   var lastT = performance.now();
   function frame(now){
     requestAnimationFrame(frame);
-    var dt = Math.min((now - lastT)/1000, 0.05); lastT = now;
+    var dt = Math.min((now - lastT)/1000, 0.05); if(!isFinite(dt)||dt<0) dt=0; lastT = now;
     if(playing) theta += 2.4 * speedF * dt;
     var s = Math.sin(theta), c = Math.cos(theta);
     var pistonY = R*c + Math.sqrt(L*L - R*R*s*s);
