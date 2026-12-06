@@ -1130,7 +1130,7 @@ function updateStrokeLabel(){
     {n:{te:'ఫ్రేమ్, స్వింగ్‌ఆర్మ్',en:'Frame and swingarm'},d:{te:'బైక్ ఎముకల గూడు. మిగతా భాగాలన్నీ దీనికే బిగిస్తారు.',en:'The skeleton of the bike. Every other part bolts to it.'},e:[[175,140,95,38]],ph:null},
     {n:{te:'ఇంజిన్, ఎగ్జాస్ట్',en:'Engine and exhaust'},d:{te:'ఇంజిన్‌ను ఫ్రేమ్‌లో బిగిస్తారు, తర్వాత ఎగ్జాస్ట్ పైప్ అమరుస్తారు.',en:'The engine is bolted into the frame, then the exhaust pipe is fitted.'},e:[[255,190,50,48],[150,212,62,44]],ph:'engine'},
     {n:{te:'వెనుక చక్రం, టైరు',en:'Rear wheel and tyre'},d:{te:'స్వింగ్‌ఆర్మ్ ఆక్సిల్‌కు బిగించి టైట్ చేస్తారు.',en:'Fitted on the swingarm axle and tightened.'},e:[[90,213,64,66]],ph:'tyre'},
-    {n:{te:'ముందు ఫోర్క్, చక్రం',en:'Front fork and wheel'},d:{te:'ఫోర్క్ ముందు చక్రాన్ని పట్టుకుని గుంతల షాక్ తగ్గిస్తుంది.',en:'The fork holds the front wheel and absorbs bumps.'},e:[[390,220,68,70],[362,150,30,62]],ph:'fork'},
+    {n:{te:'ముందు ఫోర్క్, చక్రం',en:'Front fork and wheel'},d:{te:'ఫోర్క్ ముందు చక్రాన్ని పట్టుకుని గుంతల షాక్ తగ్గిస్తుంది.',en:'The fork holds the front wheel and absorbs bumps.'},e:[[372,155,62,92],[390,222,72,68]],ph:null},
     {n:{te:'చైన్, స్ప్రాకెట్లు',en:'Chain and sprockets'},d:{te:'ఇంజిన్ శక్తిని చైన్ వెనుక చక్రానికి చేరుస్తుంది.',en:'The chain carries engine power to the rear wheel.'},e:[[160,218,80,24]],ph:'chain'},
     {n:{te:'బ్రేకులు',en:'Brakes'},d:{te:'రెండు చక్రాలకు డిస్క్, కాలిపర్, ప్యాడ్లు.',en:'Disc, caliper and pads on both wheels.'},e:[[390,221,36,34],[89,215,30,30]],ph:'brake'},
     {n:{te:'పెట్రోల్ ట్యాంక్, సీటు',en:'Fuel tank and seat'},d:{te:'ట్యాంక్ ఫ్రేమ్ పైన, దాని వెనుక సీటు.',en:'The tank goes on top of the frame, the seat behind it.'},e:[[290,105,80,40],[160,120,62,24]],ph:null},
@@ -1167,7 +1167,7 @@ function updateStrokeLabel(){
     // silhouette
     tcv.getContext('2d').setTransform(1,0,0,1,0,0);
     var g=tcv.getContext('2d'); g.clearRect(0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-over'; g.drawImage(im,0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-in'; g.fillStyle='#1c2845'; g.fillRect(0,0,tcv.width,tcv.height); g.globalCompositeOperation='source-over';
-    ctx.drawImage(tcv,0,0);
+    ctx.drawImage(tcv,0,0); ctx.globalAlpha=0.34; ctx.drawImage(im,0,0,cv.width,cv.height); ctx.globalAlpha=1;
     // mask of revealed regions
     var m=mcv.getContext('2d'); m.setTransform(1,0,0,1,0,0); m.clearRect(0,0,mcv.width,mcv.height); m.setTransform(s,0,0,s,0,0);
     for(var i=0;i<=cur;i++){ var st=steps[i], pp=(i<cur)?1:p;
