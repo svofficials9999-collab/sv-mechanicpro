@@ -101,7 +101,7 @@
     if(playing){ T+=dt; if(T>=total){ T=total; playing=false; } applyT(); } ctl.autoRotate=spin; ctl.update(); R.render(scene,cam); }
   function labels(){ var x=TX[L()]; tb.textContent=x.tab; $('fbtitle').textContent=x.title; $('fba').textContent=x.assemble; $('fbr').textContent=x.reset; $('fbs').textContent=x.spin; $('fbnote').textContent=x.note; if(ready) applyT(); }
   labels(); $('lang-btn').addEventListener('click',function(){ setTimeout(labels,0); });
-  var SECS=['live','engine','asm','parts','problems','real3d','fullbike'];
+  var SECS=['live','engine','asm','parts','problems','real3d','fullbike','fullcar'];
   tb.addEventListener('click',function(){ document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); }); tb.classList.add('on');
     SECS.forEach(function(k){ var e=$('sec-'+k); if(e) e.classList.toggle('on',k==='fullbike'); });
     if(!R){ try{ init(); }catch(e){ $('fbcap').textContent='WebGL unavailable'; } } setTimeout(onSize,30); if(window.__hp) window.__hp(); });
