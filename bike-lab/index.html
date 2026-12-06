@@ -682,7 +682,7 @@ function renderProblems(){
     b.appendChild(el('span','', d.n));
     b.addEventListener('click', function(){
       openProb = (openProb === i) ? -1 : i;
-      renderProblems(); renderProbDetail();
+      renderProblems(); renderProbDetail(); if(window.__hp) window.__hp();
     });
     box.appendChild(b);
   });
@@ -725,6 +725,7 @@ document.querySelectorAll('.tab').forEach(function(b){
       $('sec-'+k).classList.toggle('on', k === tab);
     });
     if(tab === 'engine' && window.__gl3dResize){ window.__gl3dResize(); setTimeout(window.__gl3dResize, 60); }
+    if(window.__hp) window.__hp();
   });
 });
 $('lang-btn').addEventListener('click', function(){
@@ -1270,7 +1271,7 @@ function updateStrokeLabel(){
     if(st.n===undefined) return;
     if(mode==='bike' && cur===d.steps.length-1 && !bikeDone){ bikeDone=true; $('asm-car').disabled=false; $('asm-car').textContent=L.car; }
   }
-  function go(i){ var n=D().steps.length; cur=Math.max(0,Math.min(n-1,i)); t0=performance.now(); info(); if(cur===n-1&&auto) stopAuto(); }
+  function go(i){ var n=D().steps.length; cur=Math.max(0,Math.min(n-1,i)); t0=performance.now(); info(); if(window.__hp) window.__hp(auto?'r':'p'); if(cur===n-1&&auto) stopAuto(); }
   function stopAuto(){ if(auto){ clearInterval(auto); auto=null; } $('asm-play').textContent=AT[LANG].play; }
   function startAuto(){ if(cur>=D().steps.length-1) go(0); auto=setInterval(function(){ go(cur+1); },2600); $('asm-play').textContent=AT[LANG].pause; }
   $('asm-next').addEventListener('click',function(){ stopAuto(); go(cur+1); });
@@ -1284,7 +1285,7 @@ function updateStrokeLabel(){
   function loop(now){ if($('sec-asm').classList.contains('on')) paint(now); requestAnimationFrame(loop); }
   imgs.bike.onload=function(){ info(); }; 
   info(); t0=performance.now(); requestAnimationFrame(loop);
-  window.Asm={ go:function(i){ mode='bike'; go(i); }, car:function(i){ bikeDone=true; mode='car'; go(i); }, done:function(){ bikeDone=true; info(); } };
+  window.Asm={ st:function(){return {m:mode,s:cur};}, set:function(m,i){ stopAuto(); mode=m; if(m==='car') bikeDone=true; var n=D().steps.length; cur=Math.max(0,Math.min(n-1,i)); t0=performance.now(); info(); }, go:function(i){ mode='bike'; go(i); }, car:function(i){ bikeDone=true; mode='car'; go(i); }, done:function(){ bikeDone=true; info(); } };
 })();
 </script>
 <script>
@@ -1336,6 +1337,27 @@ function updateStrokeLabel(){
     var ph=window.__asmPh||'clank'; play(ph==='engine'?'engine':ph==='tyre'?'tyre':ph==='chain'?'chain':ph==='brake'?'brake':ph==='battery'?'electric':'clank','asm-note'); });
   var lb=document.getElementById('lang-btn'); if(lb) lb.addEventListener('click',function(){ setTimeout(function(){ var n=document.getElementById('snd-note'); if(n) n.textContent=''; },0); });
   var hint=document.getElementById('live-caption');
+})();
+</script>
+<script>
+/* ---------- Back = one screen: history state per tab / Assemble step / open problem ---------- */
+(function(){
+  var restoring=false, last=null;
+  function cap(){ var t=document.querySelector('.tab.on'); var a=window.Asm?window.Asm.st():{m:'bike',s:0}; return {bl:1,t:t?t.getAttribute('data-tab'):'live',m:a.m,s:a.s,p:(typeof openProb!=='undefined'?openProb:-1)}; }
+  function key(o){ return o.t+'|'+o.m+'|'+o.s+'|'+o.p; }
+  window.__hp=function(kind){ if(restoring) return; var o=cap(), k=key(o); if(k===last) return; last=k;
+    try{ if(kind==='r') history.replaceState(o,''); else history.pushState(o,''); }catch(e){} };
+  try{ history.replaceState(cap(),''); last=key(cap()); }catch(e){}
+  window.addEventListener('popstate',function(ev){
+    var o=ev.state; if(!o||!o.bl) return; restoring=true;
+    try{
+      var b=document.querySelector('.tab[data-tab="'+o.t+'"]'); if(b) b.click();
+      if(window.Asm) window.Asm.set(o.m,o.s);
+      if(typeof openProb!=='undefined' && openProb!==o.p){ openProb=o.p; renderProblems(); }
+      last=key(o);
+    }catch(e){}
+    restoring=false;
+  });
 })();
 </script>
 </body>
