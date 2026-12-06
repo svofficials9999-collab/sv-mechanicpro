@@ -32,7 +32,7 @@
   s.innerHTML='<h2 class="sec" id="fctitle"></h2><div class="r3w"><canvas id="fccv"></canvas><div id="fccap"></div></div><div class="r3b"><button class="pri" id="fca"></button><button id="fcr"></button><button id="fcs"></button></div><p class="r3n" id="fcnote"></p><p class="r3n">Credits: car model "Sedan car" by Innerscene Corp (CC0). Ratchet sound by Rudmer_Rotteveel on Freesound (CC0).</p>';
   var r3=$('sec-fullbike')||$('sec-real3d')||sec; r3.parentNode.insertBefore(s,r3.nextSibling);
   var tabs=document.querySelector('.tab').parentNode, tb=document.createElement('button'); tb.className='tab'; tb.setAttribute('data-tab','fullcar'); tb.id='tabbtn-fullcar'; tabs.insertBefore(tb,$('tabbtn-real3d')||$('tabbtn-parts'));
-  var cv=$('fccv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
+  var OFS=0.55; var cv=$('fccv'), R=null, scene, cam, ctl, meshes=[], tl=[], total=0, T=0, playing=false, spin=true, ready=false, last=0, nuts=[];
   var ratchet=new Audio('audio/ratchet.mp3'); ratchet.loop=true; ratchet.preload='auto';
   function b64(x,C){ var b=atob(x), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new C(u.buffer); }
   function ease(x){ x=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-x,3); }
@@ -49,15 +49,15 @@
     var rim=new THREE.DirectionalLight(0x7dd3fc,0.6); rim.position.set(-6,4,-6); scene.add(rim);
     var fl=new THREE.Mesh(new THREE.CircleGeometry(3.6,64),new THREE.MeshStandardMaterial({color:0x0c1324,roughness:1,metalness:0,envMapIntensity:0.05})); fl.rotation.x=-Math.PI/2; fl.position.y=-0.003; fl.receiveShadow=true; scene.add(fl);
     var ring=new THREE.Mesh(new THREE.RingGeometry(3.45,3.6,64),new THREE.MeshBasicMaterial({color:0xf97316,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; scene.add(ring);
-    var byName={};
+    var byName={}; var GHM=new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:0.07,depthWrite:false,wireframe:false});
     window.CAR3D.forEach(function(m){ var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(b64(m.p,Float32Array),3)); geo.setAttribute('normal',new THREE.BufferAttribute(b64(m.n,Float32Array),3)); geo.setIndex(new THREE.BufferAttribute(b64(m.i,Uint32Array),1));
-      var col=new THREE.Color(m.c[0],m.c[1],m.c[2]); var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,metalness:m.m,roughness:m.r,side:THREE.DoubleSide})); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; mesh.userData.name=m.name; scene.add(mesh); byName[m.name]=mesh; });
+      var col=new THREE.Color(m.c[0],m.c[1],m.c[2]); var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,metalness:m.m,roughness:m.r,side:THREE.DoubleSide})); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; mesh.userData.name=m.name; scene.add(mesh); var gh=new THREE.Mesh(geo,GHM); gh.renderOrder=-1; scene.add(gh); byName[m.name]=mesh; });
     var used={}, t=0.4;
     STEPS.forEach(function(st){
       if(st.nuts){ buildNuts(st.nuts,t,st); t+=2*1.5+0.4; return; }
       var ms=[]; Object.keys(byName).forEach(function(n){ if(!used[n]&&st.re.test(n)){ used[n]=1; ms.push(byName[n]); } });
       var cx=0; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox; cx+= (b.min.x+b.max.x)/2; }); cx=ms.length?cx/ms.length:0;
-      var evs=[]; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox, mx=(b.min.x+b.max.x)/2; var o=st.off||[ (Math.abs(mx)<0.01? (st.side||1): Math.sign(mx)*st.side),0,0 ]; if(st.zs){ var mz=(b.min.z+b.max.z)/2; o=[0,0.3,Math.sign(mz)*st.zs]; } evs.push({m:m,off:o}); });
+      var evs=[]; ms.forEach(function(m){ m.geometry.computeBoundingBox(); var b=m.geometry.boundingBox, mx=(b.min.x+b.max.x)/2; var o=st.off||[ (Math.abs(mx)<0.01? (st.side||1): Math.sign(mx)*st.side),0,0 ]; if(st.zs){ var mz=(b.min.z+b.max.z)/2; o=[0,0.3,Math.sign(mz)*st.zs]; } evs.push({m:m,off:[o[0]*OFS,o[1]*OFS,o[2]*OFS]}); });
       tl.push({t0:t,dur:1.0,evs:evs,en:st.en,te:st.te}); t+=1.0+0.35; });
     total=t+0.6; ready=true; onSize(); applyT(); requestAnimationFrame(loop);
     var miss=Object.keys(byName).filter(function(n){return !used[n];}); window.__fcmiss=miss;
@@ -102,7 +102,7 @@
   $('fca').onclick=function(){ if(T>=total-0.01||T===0) T=0; playing=true; ratchet.currentTime=0; applyT(); };
   $('fcr').onclick=function(){ T=0; playing=false; if(!ratchet.paused) ratchet.pause(); if(ready) applyT(); };
   $('fcs').onclick=function(){ spin=!spin; };
-  window.FullCar={seek:function(t){ if(!ready) return; playing=false; T=t; applyT(); },total:function(){return total;},ready:function(){return ready;},missing:function(){return window.__fcmiss;}};
+  window.FullCar={view:function(px,py,pz,tx,ty,tz){ ctl.autoRotate=false; spin=false; ctl.target.set(tx,ty,tz); cam.position.set(px,py,pz); ctl.update(); },seek:function(t){ if(!ready) return; playing=false; T=t; applyT(); },total:function(){return total;},ready:function(){return ready;},missing:function(){return window.__fcmiss;}};
 })();
 
 (function(){ var a=document.getElementById('sec-asm'); if(!a||!document.getElementById('tabbtn-fullcar')) return; var b=document.createElement('button'); b.style.cssText='display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #38bdf8;background:#0b2a45;color:#fff;font-weight:800;font-size:15px';
