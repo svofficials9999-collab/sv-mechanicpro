@@ -154,6 +154,16 @@ h2.sec{font-size:18px;margin:4px 0 10px}
 footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--mut)}
 footer .f1{margin-bottom:6px}
 .gl-fallback{padding:30px 16px;text-align:center;font-size:14px;color:var(--mut)}
+.livewrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0e1730}
+.livewrap canvas{display:block;width:100%;height:auto}
+.brakebtn{display:block;width:100%;margin:10px 0 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#7f1d1d;color:#fff;font-weight:900;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
+.brakebtn.on{background:#ef4444;animation:blinkbg .5s steps(2,start) infinite}
+@keyframes blinkbg{to{visibility:visible;background:#991b1b}}
+.livelegend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.livelegend .chip{font-size:11.5px;font-weight:700;background:rgba(249,115,22,.12);border:1px solid var(--acc);border-radius:999px;padding:4px 9px}
+.enginset{position:absolute;right:6px;bottom:6px;width:25%;border:2px solid var(--acc);border-radius:10px;overflow:hidden;background:#fff;z-index:2}
+.enginset img{display:block;width:100%;height:auto}
+.enginset .tag{position:absolute;left:0;top:0;background:rgba(10,16,32,.92);color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-bottom-right-radius:8px}
 </style>
 </head>
 <body>
@@ -170,12 +180,24 @@ footer .f1{margin-bottom:6px}
 <div class="wrap">
   <div class="safety"><span class="ic">⚠️</span><span id="safety-txt"></span></div>
   <nav class="tabs">
-    <button class="tab on" data-tab="engine" id="tabbtn-engine">3D ఇంజిన్</button>
+    <button class="tab on" data-tab="live" id="tabbtn-live">లైవ్ బైక్</button>
+    <button class="tab" data-tab="engine" id="tabbtn-engine">3D ఇంజిన్</button>
     <button class="tab" data-tab="parts" id="tabbtn-parts">భాగాలు</button>
     <button class="tab" data-tab="problems" id="tabbtn-problems">సమస్య → పరిష్కారం</button>
   </nav>
 
-  <section id="sec-engine" class="on">
+  <section id="sec-live" class="on">
+    <h2 class="sec" id="live-title"></h2>
+    <div class="livewrap">
+      <canvas id="livecv"></canvas>
+      <div class="enginset"><span class="tag" id="inset-tag"></span><img src="img/fourstroke.gif" alt="engine"></div>
+    </div>
+    <button class="brakebtn" id="brake-btn"></button>
+    <div class="livelegend" id="live-legend"></div>
+    <div class="caption" id="live-caption"></div>
+  </section>
+
+  <section id="sec-engine">
     <div class="viewbox">
       <div class="strokebar">
         <span class="strokepill st0" id="stroke-pill">1</span>
@@ -218,7 +240,12 @@ var T = {
   te: {
     htitle:'బైక్ ల్యాబ్', langbtn:'English',
     safety:'ముందు జాగ్రత్త: వేడి ఇంజిన్, పెట్రోల్, బ్యాటరీ ఆసిడ్ ప్రమాదకరం. ఏ పని చేసే ముందు ఇంజిన్ ఆపి, చల్లారనివ్వండి. బైక్‌ను సెంటర్ స్టాండ్ మీద ఉంచండి.',
-    tabEngine:'3D ఇంజిన్', tabParts:'భాగాలు', tabProblems:'సమస్య → పరిష్కారం',
+    tabLive:'లైవ్ బైక్', tabEngine:'3D ఇంజిన్', tabParts:'భాగాలు', tabProblems:'సమస్య → పరిష్కారం',
+    liveTitle:'లైవ్ బైక్ — అన్ని భాగాలు కలిసి పనిచేయడం',
+    brakeBtn:'🛑 బ్రేక్ వేసి చూడండి (నొక్కి పట్టుకోండి)',
+    brakeOn:'బ్రేక్ పనిచేస్తోంది — డిస్క్ పట్టుకుంటోంది, టైర్లు ఆగుతున్నాయి',
+    liveLegend:['తిరుగుతున్న టైర్లు','కదుతున్న చైన్ & స్ప్రాకెట్లు','డిస్క్ బ్రేకులు','లోపల: 4-స్ట్రోక్ ఇంజిన్'],
+    liveCaption:'నిజమైన బైక్ ఫోటో మీదే చేసిన యానిమేషన్: ఇంజిన్ శక్తి చైన్ ద్వారా వెనుక టైరుకు వెళ్తుంది. బ్రేక్ బటన్ నొక్కి పట్టుకుంటే డిస్క్ బ్రేక్ ఎలా ఆపుతుందో చూడండి.',
     speed:'వేగం', orbit:'తిప్పడానికి: ఒక వేలుతో గీయండి. జూమ్: రెండు వేళ్లతో.',
     caption:'ఇది 4-స్ట్రోక్ ఇంజిన్ యొక్క సరళీకృత 3D నమూనా. నిజమైన ఇంజిన్‌లో మరెన్నో భాగాలు ఉంటాయి; భాగాల అమరిక బైక్ మోడల్ బట్టి మారుతుంది.',
     partsTitle:'బైక్ భాగాలు — పేరు, పని, పరీక్ష',
@@ -239,7 +266,12 @@ var T = {
   en: {
     htitle:'Bike Lab', langbtn:'తెలుగు',
     safety:'Safety first: hot engine, petrol and battery acid are dangerous. Switch off and let the engine cool before any work. Keep the bike on its centre stand.',
-    tabEngine:'3D Engine', tabParts:'Parts', tabProblems:'Problem → Fix',
+    tabLive:'Live Bike', tabEngine:'3D Engine', tabParts:'Parts', tabProblems:'Problem → Fix',
+    liveTitle:'Live bike — every part working together',
+    brakeBtn:'🛑 Apply the brake (press and hold)',
+    brakeOn:'Brake working — the caliper grips the disc, wheels slow down',
+    liveLegend:['Spinning wheels','Moving chain & sprockets','Disc brakes','Inset: 4-stroke engine'],
+    liveCaption:'Animation made on the real bike photo: engine power goes through the chain to the rear wheel. Press and hold the brake button to see how the disc brake stops the wheel.',
     speed:'Speed', orbit:'Drag with one finger to rotate. Pinch with two fingers to zoom.',
     caption:'This is a simplified 3D model of a 4-stroke engine. A real engine has many more parts, and the exact layout varies by bike model.',
     partsTitle:'Bike parts — name, job, basic check',
@@ -446,6 +478,13 @@ function renderStatic(){
   $('h-title').textContent = t.htitle;
   $('lang-btn').textContent = t.langbtn;
   $('safety-txt').textContent = t.safety;
+  $('tabbtn-live').textContent = t.tabLive;
+  $('live-title').textContent = t.liveTitle;
+  $('brake-btn').textContent = t.brakeBtn;
+  $('inset-tag').textContent = (LANG==='te'?'ఇంజిన్ లోపల':'Inside engine');
+  $('live-caption').textContent = t.liveCaption;
+  var lg = $('live-legend'); lg.innerHTML = '';
+  t.liveLegend.forEach(function(s){ var c=document.createElement('span'); c.className='chip'; c.textContent='⚙ '+s; lg.appendChild(c); });
   $('tabbtn-engine').textContent = t.tabEngine;
   $('tabbtn-parts').textContent = t.tabParts;
   $('tabbtn-problems').textContent = t.tabProblems;
@@ -639,7 +678,7 @@ document.querySelectorAll('.tab').forEach(function(b){
     document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
     b.classList.add('on');
     var tab = b.getAttribute('data-tab');
-    ['engine','parts','problems'].forEach(function(k){
+    ['live','engine','parts','problems'].forEach(function(k){
       $('sec-'+k).classList.toggle('on', k === tab);
     });
   });
@@ -654,7 +693,7 @@ $('lang-btn').addEventListener('click', function(){
 renderStatic(); renderParts(); renderProblems();
 (function(){
   var h = (location.hash || '').replace('#','');
-  if(['engine','parts','problems'].indexOf(h) >= 0){
+  if(['live','engine','parts','problems'].indexOf(h) >= 0){
     document.querySelector('.tab[data-tab="' + h + '"]').click();
   }
 })();
@@ -809,6 +848,105 @@ function updateStrokeLabel(){
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* ---------- Live Bike: real-photo animation (wheels, chain, brakes) ---------- */
+(function(){
+  var cv = $('livecv'); if(!cv) return;
+  var ctx = cv.getContext('2d');
+  var IW = 472, IH = 300;
+  var REAR = {x:96, y:216, r:71}, FRONT = {x:400, y:219, r:71};
+  var RSP = {x:96, y:216, r:26}, FSP = {x:227, y:216, r:13};
+  var img = new Image(); img.src = 'img/bike.webp';
+  var wheelR = null, wheelF = null, ang = 0, spd = 2.2, braking = false, dashOff = 0, lastT = 0;
+  function makeWheel(c){
+    var d = c.r*2, oc = document.createElement('canvas'); oc.width = d; oc.height = d;
+    var g = oc.getContext('2d');
+    g.beginPath(); g.arc(c.r, c.r, c.r, 0, Math.PI*2); g.clip();
+    g.drawImage(img, c.x-c.r, c.y-c.r, d, d, 0, 0, d, d);
+    return oc;
+  }
+  function size(){
+    var w = cv.parentElement.clientWidth || 360;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = w*dpr; cv.height = w*IH/IW*dpr;
+    cv.style.height = (w*IH/IW)+'px';
+  }
+  function drawWheel(w, c, a){
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(a);
+    ctx.drawImage(w, -c.r, -c.r); ctx.restore();
+  }
+  function drawChain(){
+    ctx.save();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -dashOff;
+    ctx.beginPath();
+    ctx.moveTo(RSP.x, RSP.y - RSP.r + 3); ctx.lineTo(FSP.x, FSP.y - FSP.r + 2);
+    ctx.moveTo(FSP.x, FSP.y + FSP.r - 2); ctx.lineTo(RSP.x, RSP.y + RSP.r - 3);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  function drawSprocketSpin(c, a){
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(a);
+    ctx.strokeStyle = 'rgba(251,191,36,.9)'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-c.r+3, 0); ctx.lineTo(c.r-3, 0);
+    ctx.moveTo(0, -c.r+3); ctx.lineTo(0, c.r-3);
+    ctx.stroke(); ctx.restore();
+  }
+  function drawBrakeGlow(pulse){
+    ctx.save();
+    var pts = [[FRONT.x-38, FRONT.y-14], [REAR.x+30, REAR.y-26]];
+    for(var i=0;i<pts.length;i++){
+      var g = ctx.createRadialGradient(pts[i][0], pts[i][1], 2, pts[i][0], pts[i][1], 26);
+      g.addColorStop(0, 'rgba(239,68,68,'+(0.85*pulse)+')');
+      g.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 26, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function paint(){
+    ctx.save();
+    ctx.scale(cv.width/IW, cv.width/IW);
+    ctx.drawImage(img, 0, 0);
+    if(wheelR && wheelF){
+      drawWheel(wheelR, REAR, ang);
+      drawWheel(wheelF, FRONT, ang*1.0);
+      drawSprocketSpin(FSP, ang*3);
+      drawSprocketSpin(RSP, ang*1.1);
+      drawChain();
+      if(braking) drawBrakeGlow(0.65 + 0.35*Math.sin(performance.now()/90));
+    }
+    ctx.restore();
+  }
+  function tick(t){
+    var dt = Math.min((t - lastT)/1000 || 0, 0.05); lastT = t;
+    var target = braking ? 0 : 2.2;
+    spd += (target - spd) * (braking ? dt*4.5 : dt*1.2);
+    ang += spd * dt;
+    dashOff += spd * dt * 14;
+    paint();
+    requestAnimationFrame(tick);
+  }
+  function visible(){ return $('sec-live').classList.contains('on'); }
+  img.onload = function(){
+    wheelR = makeWheel(REAR); wheelF = makeWheel(FRONT);
+    size(); paint();
+    requestAnimationFrame(function(t){ lastT = t; requestAnimationFrame(tick); });
+  };
+  window.addEventListener('resize', function(){ size(); paint(); });
+  var bb = $('brake-btn');
+  function setBrake(on){
+    braking = on;
+    bb.classList.toggle('on', on);
+    bb.textContent = on ? T[LANG].brakeOn : T[LANG].brakeBtn;
+  }
+  bb.addEventListener('pointerdown', function(e){ e.preventDefault(); setBrake(true); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ bb.addEventListener(ev, function(){ setBrake(false); }); });
+  window.LiveBike = { step:function(a){ ang += a; dashOff += a*14; paint(); }, brake:setBrake };
 })();
 </script>
 </body>
