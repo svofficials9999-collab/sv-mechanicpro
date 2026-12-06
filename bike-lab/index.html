@@ -738,7 +738,7 @@ $('lang-btn').addEventListener('click', function(){
 renderStatic(); renderParts(); renderProblems();
 (function(){
   var h = (location.hash || '').replace('#','');
-  if(['live','engine','asm','parts','problems'].indexOf(h) >= 0){
+  if(['live','engine','asm','parts','problems','real3d'].indexOf(h) >= 0){
     document.querySelector('.tab[data-tab="' + h + '"]').click();
   }
 })();
@@ -1360,5 +1360,7 @@ function updateStrokeLabel(){
   });
 })();
 </script>
+<script src="engine3d.js"></script>
+<script src="real3d.js"></script>
 </body>
 </html>
