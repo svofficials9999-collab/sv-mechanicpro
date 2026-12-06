@@ -80,22 +80,21 @@ input[type=text],input[type=search],textarea{width:100%;border-radius:14px;borde
 .duo-b:after,#dual a:after{content:'';position:absolute;top:-60%;bottom:-60%;left:-70%;width:28%;background:linear-gradient(90deg,transparent,#ffffff77,transparent);transform:rotate(20deg);animation:installshine 3.5s ease-in-out infinite;pointer-events:none}
 @keyframes heroSpin{to{--a:360deg}}@keyframes heroTilt{0%,100%{transform:perspective(500px) rotateX(5deg) rotateY(-5deg)}50%{transform:perspective(500px) rotateX(-3deg) rotateY(5deg) translateY(-3px)}}@keyframes heroPop{50%{transform:scale(1.14)}}
 @media(prefers-reduced-motion:reduce){.duo-b,#dual a,.duo-b .hi,#dual .hi,.duo-b:after,#dual a:after{animation:none}}</style><style id="theme-main">
-/* MECHONIC PRO theme: warm workshop ember (gold, orange, crimson on dark maroon). Accent changes per topic. */
-body{background:radial-gradient(circle at 15% 0,#5a1e12 0,#240c0a 50%,#120605 100%) fixed!important;--ac:#fbbf24}
-body[data-v=home]{--ac:#fbbf24}body[data-v=course],body[data-v=l],body[data-v=quiz]{--ac:#fb923c}body[data-v=prob]{--ac:#f87171}body[data-v=tech]{--ac:#facc15}body[data-v=car]{--ac:#fb7185}body[data-v=more],body[data-v=links]{--ac:#fdba74}body[data-v=search]{--ac:#fcd34d}body[data-v=lab]{--ac:#22d3ee}
-.top{background:linear-gradient(90deg,#3b1209f2,#2a0d12f2)!important;border-bottom:3px solid var(--ac)!important;box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 45%,transparent)}
-.top .t,.neon{color:var(--ac)!important;background:none!important;-webkit-text-fill-color:var(--ac)!important;text-shadow:0 0 12px color-mix(in srgb,var(--ac) 60%,transparent)}
-.tabs{background:#2a0d09f7!important;border-top:3px solid var(--ac)!important}.tabs button{background:linear-gradient(145deg,#3a1710,#2b0f12)!important;color:#ffd9b0!important}.tabs button.on{background:linear-gradient(145deg,#b45309,#9f1239)!important;color:#fff!important}
-.card{background:linear-gradient(120deg,#6b2a12,#8a1f2d)!important;border-color:#fdba7499!important;box-shadow:0 0 14px #f9731622,inset 0 1px 0 #ffffff22!important}
-.card:nth-of-type(4n+2){background:linear-gradient(120deg,#6b4a0f,#8a5a12)!important;border-color:#fcd34d99!important}
-.card:nth-of-type(4n+3){background:linear-gradient(120deg,#7a1f2d,#5b1d4a)!important;border-color:#fda4af99!important}
-.card:nth-of-type(4n){background:linear-gradient(120deg,#7a3a0f,#6b2a12)!important;border-color:#fdba7499!important}
-.btn,.btn.g{background:linear-gradient(120deg,#b45309,#dc2626,#9f1239)!important;border-color:#fed7aa!important;box-shadow:0 0 16px #f9731655!important}
-.ib{background:linear-gradient(140deg,#7c2d12,#7f1d1d)!important;border-color:#fdba7488!important}
-.step{background:linear-gradient(120deg,#3b1a10,#4a1a22)!important;border-color:#fdba7455!important}
-.opt:not(.ok):not(.bad){background:linear-gradient(120deg,#5a2a14,#6b1f2a)!important;border-color:#fdba74!important}
-.install-premium{background:linear-gradient(110deg,#b45309,#dc2626,#9f1239)!important}
-.cap,.w p{color:#ffe4c7}
+/* MECHONIC PRO theme (calm): warm charcoal with one amber accent per topic. Flat cards, no glow. */
+body{background:linear-gradient(180deg,#1d1a1a,#141214) fixed!important;--ac:#f5b942}
+body[data-v=home]{--ac:#f5b942}body[data-v=course],body[data-v=l],body[data-v=quiz]{--ac:#f59a5b}body[data-v=prob]{--ac:#ef8a8a}body[data-v=tech]{--ac:#e6cf62}body[data-v=car]{--ac:#f08fa0}body[data-v=more],body[data-v=links]{--ac:#e9b88a}body[data-v=search]{--ac:#f0d27a}body[data-v=lab]{--ac:#5fd0e0}
+.top{background:#211d1dee!important;border-bottom:2px solid var(--ac)!important;box-shadow:none!important}
+.top .t,.neon{color:var(--ac)!important;background:none!important;-webkit-text-fill-color:var(--ac)!important;text-shadow:none!important}
+.tabs{background:#1b1819f7!important;border-top:2px solid var(--ac)!important}.tabs button{background:none!important;color:#d9c9b8!important}.tabs button.on{background:#2e2723!important;color:var(--ac)!important}
+.card,.card:nth-of-type(4n+2),.card:nth-of-type(4n+3),.card:nth-of-type(4n){background:#2a2523!important;border:1px solid #4a403a!important;border-left:4px solid var(--ac)!important;box-shadow:none!important;font-weight:600}
+.btn,.btn.g{background:#c8782e!important;border:1px solid #e4a05f!important;box-shadow:none!important;text-shadow:none!important}
+.ib{background:#2e2723!important;border-color:#5a4c42!important}
+.step{background:#262120!important;border-color:#4a403a!important}
+.opt:not(.ok):not(.bad){background:#2a2523!important;border-color:#5a4c42!important}
+.install-premium{background:#c8782e!important;box-shadow:none!important}
+.cap,.w p{color:#e8d9c8}
+.topic-highlights .card{border-left-width:4px!important}
+.duo-b{box-shadow:0 0 12px var(--c1),inset 0 0 18px #ffffff18,0 6px 0 #00000066!important}
 </style></head>
 <body>
 <div id="app"></div>

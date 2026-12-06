@@ -319,10 +319,10 @@ button.langbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #1e293b}
 <style id="theme-lab">
 /* Bike & Car 3D Lab theme: deep ocean teal + neon cyan. Accent changes per tab. */
 :root{--bg:#031a21;--card:#0a2b35;--card2:#0e3b49;--line:#1f7a8c;--mut:#9fd6e0;--acc:#22d3ee}
-body{background:radial-gradient(circle at 20% 0,#0b4a5a 0,#031a21 55%,#02121a 100%) fixed!important}
-header{background:linear-gradient(90deg,#04323d,#062a4a)!important;border-bottom:3px solid var(--acc)!important;box-shadow:0 4px 18px color-mix(in srgb,var(--acc) 55%,transparent)}
+body{background:linear-gradient(180deg,#0d2228,#09161b) fixed!important}
+header{background:linear-gradient(90deg,#04323d,#062a4a)!important;border-bottom:3px solid var(--acc)!important;box-shadow:none}
 body[data-tab=live]{--acc:#38bdf8}body[data-tab=engine]{--acc:#a78bfa}body[data-tab=asm]{--acc:#fb923c}body[data-tab=parts]{--acc:#facc15}body[data-tab=fullbike]{--acc:#4ade80}body[data-tab=fullcar]{--acc:#f472b6}body[data-tab=real3d]{--acc:#2dd4bf}body[data-tab=problems]{--acc:#f87171}
-section h2,section h3,.sec-title{color:var(--acc)!important;text-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent)}
+section h2,section h3,.sec-title{color:var(--acc)!important;text-shadow:none}
 .htext .t2{color:var(--acc)!important}
 </style>
 <script>(function(){function set(t){document.body.dataset.tab=t||'live'}document.addEventListener('DOMContentLoaded',function(){set('live');document.querySelectorAll('.tab').forEach(function(x){x.addEventListener('click',function(){set(x.dataset.tab)})})});if(document.body)set('live')})();</script>
