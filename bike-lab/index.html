@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bike Lab — బైక్ ల్యాబ్ | SV MECHONIC PRO</title>
+<meta name="theme-color" content="#0b1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../18-install-icon-0-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bike Lab"><title>Bike Lab — బైక్ ల్యాబ్ | SV MECHONIC PRO</title>
 <style>
 :root{
   --bg:#0b1220; --card:#16213a; --card2:#1c2a4a; --line:#2b3a5e;
@@ -297,6 +297,14 @@ button.langbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #1e293b}
 @keyframes fbob{0%,100%{transform:translateY(0) rotateY(-16deg)}50%{transform:translateY(-6px) rotateY(16deg)}}
 @keyframes fsh{0%,100%{transform:scaleX(1);opacity:.6}50%{transform:scaleX(.7);opacity:.35}}
 @media (prefers-reduced-motion:reduce){.ficon img,.ficon svg,.ficon:after,.prob .em{animation:none}}
+
+/* v19 install button */
+#install-box{margin:10px 0}
+#install-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid #a78bfa;background:linear-gradient(180deg,#a78bfa,#6d28d9);color:#fff;font-weight:900;font-size:16px;text-align:left;cursor:pointer;font-family:inherit;text-shadow:0 1px 0 #3b0764,0 2px 3px rgba(0,0,0,.5);box-shadow:0 4px 0 #3b0764,0 8px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+#install-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3b0764}
+#install-btn .ig{font-size:26px;line-height:1}#install-btn small{display:block;font-size:12px;font-weight:700;opacity:.9}
+#install-help{margin-top:8px;font-size:13px;color:#e9d5ff;background:#1e1b3a;border:1px solid #6d28d9;border-radius:10px;padding:9px 12px;display:none;line-height:1.5}
+#install-credit{font-size:11.5px;color:var(--mut);margin-top:6px}
 </style>
 </head>
 <body>
@@ -1478,6 +1486,27 @@ function updateStrokeLabel(){
     }catch(e){}
     restoring=false;
   });
+})();
+</script>
+<script>
+(function(){
+  var L=function(){return (typeof LANG!=='undefined'&&LANG==='en')?'en':'te';};
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone, dp=null;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  var T={te:{t:'యాప్ డౌన్‌లోడ్ / ఇన్‌స్టాల్',s:'హోమ్ స్క్రీన్‌పై బైక్ ల్యాబ్ యాప్',ios:'iPhone: Safari లో Share (⬆) నొక్కండి, తర్వాత "Add to Home Screen" నొక్కండి.',gen:'Chrome మెనూ (⋮) లో "Install app" లేదా "Add to Home screen" నొక్కండి.',done:'✓ యాప్ మోడ్‌లో తెరిచారు',cr:'తయారీ: D. శ్రీనివాస్'},
+   en:{t:'Download / Install app',s:'Bike Lab app on your home screen',ios:'iPhone: in Safari tap Share (⬆), then "Add to Home Screen".',gen:'In the Chrome menu (⋮) tap "Install app" or "Add to Home screen".',done:'✓ Opened in app mode',cr:'Created by D. Srinivas'}};
+  var box=document.createElement('div'); box.id='install-box';
+  var wrap=document.querySelector('.wrap'); if(!wrap) return; wrap.insertBefore(box,wrap.firstChild);
+  function paint(){ var x=T[L()];
+    if(standalone){ box.innerHTML='<div id="install-credit" style="font-size:13px">'+x.done+' · '+x.cr+'</div>'; return; }
+    box.innerHTML='<button id="install-btn" type="button"><span class="ig">⇩</span><span>'+x.t+'<small>'+x.s+'</small></span></button><div id="install-help" role="status"></div><div id="install-credit">'+x.cr+'</div>';
+    document.getElementById('install-btn').onclick=function(){ var hp=document.getElementById('install-help'), y=T[L()];
+      if(dp){ dp.prompt(); dp.userChoice.then(function(){ dp=null; }); return; }
+      hp.style.display='block'; hp.textContent=ios?y.ios:y.gen; }; }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; });
+  window.addEventListener('appinstalled',function(){ standalone=true; paint(); });
+  paint(); document.getElementById('lang-btn').addEventListener('click',function(){ setTimeout(paint,0); });
+  if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();
 </script>
 <script src="engine3d.js"></script>
