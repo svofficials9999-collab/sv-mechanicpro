@@ -138,7 +138,13 @@ h2.sec{font-size:18px;margin:4px 0 10px}
 .minicap{font-size:12.5px;color:var(--mut);padding:8px 10px;border-top:1px solid var(--line)}
 .vbtn{margin:0 0 10px;border:1px solid var(--acc2);background:transparent;color:var(--acc2);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .vbtn.on{background:var(--acc2);color:#0b1220}
-.bikemapgl{height:230px}
+.locmap{position:relative;margin:0 -14px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0e1730;overflow:hidden}
+.locmap .bikeimg{display:block;width:100%;height:auto}
+.locdot{position:absolute;width:15px;height:15px;border-radius:50%;background:#ef4444;transform:translate(-50%,-50%);animation:dotpulse 1.2s ease-in-out infinite;z-index:2}
+@keyframes dotpulse{0%,100%{box-shadow:0 0 0 3px rgba(239,68,68,.45)}50%{box-shadow:0 0 0 10px rgba(239,68,68,.05)}}
+.loclab{position:absolute;z-index:3;background:rgba(10,16,32,.92);border:2px solid var(--acc);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap;transform:translate(-50%,-150%)}
+.partimg{display:block;width:100%;border-radius:10px;margin-bottom:10px;max-height:220px;object-fit:cover;border:1px solid var(--line)}
+.fsanim{object-fit:contain;max-height:300px;background:#fff}
 @keyframes warnblink{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 16px 3px rgba(250,204,21,.5)}}
 @keyframes wsblink{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 16px 3px rgba(239,68,68,.55)}}
 .safe2{animation:warnblink 1.6s ease-in-out infinite}
@@ -205,7 +211,6 @@ footer .f1{margin-bottom:6px}
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
 <script src="mini3d.js"></script>
-<script src="bike-map.js"></script>
 <script>
 /* ---------- Language data ---------- */
 var LANG = 'te';
@@ -480,10 +485,15 @@ function renderParts(){
     btn.appendChild(el('span','arw','›'));
     var body = el('div','pbody');
     var vb = el('button','vbtn','\uD83D\uDD0A '+(LANG==='te'?'వినండి':'Listen'));
-    vb.addEventListener('click', function(ev){ ev.stopPropagation(); toggleSpeak(vb, speakPart(i)); });
+    vb.addEventListener('click', function(ev){ ev.stopPropagation(); toggleSpeak(vb,'p'+i,function(){return speakPart(i);}); });
     body.appendChild(vb);
-    var loc = el('div','mini bikeloc');
-    body.appendChild(loc);
+    body.appendChild(buildLoc('p'+i, d.n + (d.e ? ' • ' + d.e : '')));
+    var pk = PIMG['p'+i];
+    if(pk){ var pi=el('img','partimg'); pi.src='img/'+pk+'.jpg'; pi.alt=d.e||d.n; pi.loading='lazy'; body.appendChild(pi); }
+    if(i===0){
+      var fs=el('img','partimg fsanim'); fs.src='img/fourstroke.gif'; fs.alt='4-stroke animation'; fs.loading='lazy'; body.appendChild(fs);
+      body.appendChild(el('div','hint',(LANG==='te'?'నిజమైన ఇంజిన్ కట్అవే యానిమేషన్ — 4 స్ట్రోక్ చక్రం.':'Real engine cutaway animation — the 4-stroke cycle.')));
+    }
     body.appendChild(el('h5','',t.job)); body.appendChild(el('p','',d.job));
     body.appendChild(el('h5','',t.signs)); body.appendChild(li(d.sg,false));
     body.appendChild(el('h5','',t.check)); body.appendChild(el('p','',d.ck));
@@ -497,7 +507,7 @@ function renderParts(){
         var ms = all[k].querySelectorAll('.mini');
         for(var k2=0;k2<ms.length;k2++) Mini3D.unmount(ms[k2]);
       }
-      if(willOpen){ card.classList.add('open'); BikeMap.mount(loc,'p',i); Mini3D.mount(mini,'p'+i); }
+      if(willOpen){ card.classList.add('open'); Mini3D.mount(mini,'p'+i); }
       else stopSpeak();
     });
     card.appendChild(btn); card.appendChild(body);
@@ -506,8 +516,38 @@ function renderParts(){
 }
 
 var openProb = -1;
+var LOC={
+  p0:{d:[[57,60]]}, p1:{d:[[52,50]]}, p2:{d:[[54,50]]}, p3:{d:[[44,48]]},
+  p4:{d:[[56,51]]}, p5:{d:[[61,61]]}, p6:{d:[[20,71]]}, p7:{d:[[84,72]]},
+  p8:{d:[[36,48]]}, p9:{d:[[85,74],[19,74]]}
+};
+var Q2P={q0:'p4',q1:'p0',q2:'p3',q3:'p6',q4:'p7',q5:'p8',q6:'p0',q7:'p0',q8:'p5'};
+var PIMG={p0:'engine',p1:'carb',p2:'ecu',p4:'plug',p6:'chain',p7:'brake',p8:'battery',p9:'tyre'};
+var LOCCAP={te:'నిజమైన బైక్ చిత్రం — ఎరుపు గుర్తు ఈ భాగం ఎక్కడ ఉందో చూపిస్తుంది.', en:'Real bike image — the red marker shows where this part sits.'};
+function buildLoc(key,label){
+  var w=el('div','locmap');
+  var im=el('img','bikeimg'); im.src='img/bike.webp'; im.alt='bike'; w.appendChild(im);
+  var dots=(LOC[key]||LOC.p0).d;
+  for(var z=0;z<dots.length;z++){
+    var dt=el('span','locdot'); dt.style.left=dots[z][0]+'%'; dt.style.top=dots[z][1]+'%';
+    w.appendChild(dt);
+  }
+  var xy0=dots[0];
+  var lb=el('span','loclab',label);
+  lb.style.top=Math.max(xy0[1],14)+'%';
+  if(xy0[0]<26){ lb.style.left='2%'; lb.style.transform='translate(0,-150%)'; }
+  else if(xy0[0]>74){ lb.style.left='auto'; lb.style.right='2%'; lb.style.transform='translate(0,-150%)'; }
+  else { lb.style.left=xy0[0]+'%'; }
+  w.appendChild(lb);
+  var cap=el('div','minicap',LOCCAP[LANG]); w.appendChild(cap);
+  return w;
+}
 var curVBtn = null;
-function stopSpeak(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+var curAudio = null;
+function stopSpeak(){
+  try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
+  if(curAudio){ try{curAudio.pause();}catch(e){} curAudio=null; }
+}
 function doSpeak(text,btn){
   if(!('speechSynthesis' in window)) return false;
   try{
@@ -524,11 +564,22 @@ function doSpeak(text,btn){
     return true;
   }catch(e){ return false; }
 }
-function toggleSpeak(btn,text){
+function toggleSpeak(btn,key,textFn){
   stopSpeak();
   if(curVBtn===btn){ btn.classList.remove('on'); curVBtn=null; return; }
   if(curVBtn) curVBtn.classList.remove('on');
-  if(doSpeak(text,btn)){ btn.classList.add('on'); curVBtn=btn; }
+  var fallback=function(){
+    curAudio=null;
+    if(doSpeak(textFn(),btn)){ btn.classList.add('on'); curVBtn=btn; }
+  };
+  try{
+    var a=new Audio('audio/'+key+'_'+LANG+'.mp3');
+    a.onended=function(){ btn.classList.remove('on'); if(curVBtn===btn) curVBtn=null; if(curAudio===a) curAudio=null; };
+    a.onerror=fallback;
+    var pr=a.play();
+    if(pr && pr.catch) pr.catch(function(){ if(curAudio===a) fallback(); });
+    curAudio=a; btn.classList.add('on'); curVBtn=btn;
+  }catch(e){ fallback(); }
 }
 function speakPart(i){
   var d=PARTS[i][LANG], t=T[LANG];
@@ -566,17 +617,17 @@ function renderProbDetail(){
   var d = PROBLEMS[openProb][LANG];
   det.appendChild(el('h3','', PROBLEMS[openProb].em + ' ' + d.n));
   var vb2 = el('button','vbtn','\uD83D\uDD0A '+(LANG==='te'?'వినండి':'Listen'));
-  vb2.addEventListener('click', function(){ toggleSpeak(vb2, speakProb(openProb)); });
+  vb2.addEventListener('click', function(){ toggleSpeak(vb2,'q'+openProb,function(){return speakProb(openProb);}); });
   det.appendChild(vb2);
+  det.appendChild(buildLoc(Q2P['q'+openProb]||'p0', d.n));
   det.appendChild(el('h5','',t.causes)); det.appendChild(li(d.c,true));
   det.appendChild(el('h5','',t.steps)); det.appendChild(li(d.s,true));
   det.appendChild(el('h5','',t.fix)); det.appendChild(el('p','',d.f));
   if(d.sf){ var s2 = el('div','safe2'); s2.appendChild(el('b','',t.sf + ': ')); s2.appendChild(el('span','',d.sf)); det.appendChild(s2); }
   var w = el('div','ws'); w.appendChild(el('b','',t.ws + ': ')); w.appendChild(el('span','',d.w));
   det.appendChild(w);
-  var loc2 = el('div','mini bikeloc');
-  det.appendChild(loc2);
-  BikeMap.mount(loc2, 'q', openProb);
+  var qpk = PIMG[Q2P['q'+openProb]||''];
+  if(qpk){ var qi=el('img','partimg'); qi.src='img/'+qpk+'.jpg'; qi.alt=d.n; qi.loading='lazy'; det.appendChild(qi); }
   var mini = el('div','mini');
   det.appendChild(mini);
   Mini3D.mount(mini, 'q' + openProb);
