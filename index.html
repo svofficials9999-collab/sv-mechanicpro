@@ -246,7 +246,7 @@ function fpButton(v,allowSetup){
  b.onclick=async function(){b.disabled=true;try{
  var saved=fpSaved();if(!saved){
  var c=await navigator.credentials.create({publicKey:{rp:{id:location.hostname,name:'SV MECHONIC PRO'},user:{id:fpRandom(16),name:'local-device',displayName:'MechanicPro device'},challenge:fpRandom(32),pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
- var pub=c?.response.getPublicKey?.();if(!pub)throw Error('Unsupported credential');saved={id:c.id,key:fpEncode(pub)};localStorage.setItem(FPKEY,JSON.stringify(saved));
+ var pub=(c&&c.response&&c.response.getPublicKey?c.response.getPublicKey():null);if(!pub)throw Error('Unsupported credential');saved={id:c.id,key:fpEncode(pub)};localStorage.setItem(FPKEY,JSON.stringify(saved));
  }
  var challenge=fpRandom(32);var assertion=await navigator.credentials.get({publicKey:{rpId:location.hostname,challenge:challenge,allowCredentials:[{type:'public-key',id:fpDecode(saved.id),transports:['internal']}],userVerification:'required',timeout:60000}});
  await fpCheck(assertion,challenge,saved);try{var _sp=pinSaved();if(_sp&&_sp.mobile){if(!cleanName(_sp.name)){msg.textContent=text('ముందుగా పేరు, మొబైల్, PIN తో నమోదు చేయండి.','First register with name, mobile and PIN.');return}if(localStorage.getItem('svmp-logged-v1')!==_sp.mobile){localStorage.setItem('svmp-logged-v1',_sp.mobile);queueNumber(_sp.mobile,_sp.name);submitNumber().catch(function(){})}try{localStorage.setItem('svmp-unlock-ok-v1',JSON.stringify({mobile:_sp.mobile,name:_sp.name}))}catch(e){}}}catch(e){}enteredThisOpen=true;v.remove();render();
@@ -314,4 +314,6 @@ ss.__fv=2;
 if(ss.addEventListener)ss.addEventListener('voiceschanged',function(){cache={}});
 }catch(e){}})();
 </script>
+<script>/* ES5 safety net: if the app cannot start on an old browser, show plain links instead of a blank page */
+(function(){function show(){var a=document.getElementById('app');if(!a||a.innerHTML.replace(/\s/g,'').length>20||document.getElementById('oldfb'))return;var d=document.createElement('div');d.id='oldfb';d.style.cssText='padding:20px;color:#fff;background:#141214;font:18px/1.7 sans-serif;min-height:100vh';d.innerHTML='<h2 style="color:#f5b942">SV MECHONIC PRO</h2><p>మీ ఫోన్ బ్రౌజర్ పాతది. Chrome ను అప్‌డేట్ చేయండి, లేదా కింది లింక్‌లు ఉపయోగించండి.<br>Your browser is old. Update Chrome, or use these links.</p><p><a style="color:#5fd0e0" href="bike-lab/">Bike &amp; Car 3D Lab</a></p><p><a style="color:#f08fa0" href="https://drive.google.com/file/d/1q8nHQfJYOMOck8Hz9dQbO0BNv4PX8F7h/view">MECHONIC PRO Book (phone)</a></p><p><a style="color:#f5b942" href="https://drive.google.com/file/d/1obpRu7Bc2fDNxdnrM9PODPPAWQUxZZco/view">MECHONIC PRO Book (A4)</a></p>';document.body.appendChild(d)}window.addEventListener('load',function(){setTimeout(show,2500)});setTimeout(show,6000)})();</script>
 </body></html>
